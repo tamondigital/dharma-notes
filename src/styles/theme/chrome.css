@@ -16,9 +16,11 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.4; }
 /* ---------- header ---------- */
 .site-head { border-bottom: 1px solid var(--line); background: var(--bg); }
 .site-head-inner { max-width: var(--page-wide); margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: .55em; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
-.brand span { font-weight: 400; color: var(--ink-3); margin-left: .5em; font-size: .9em; }
+.brand img { display: block; width: 32px; height: 32px; flex: none; }
+.brand span { font-weight: 400; color: var(--ink-3); font-size: .9em; }
+.brand .brand-name { font-weight: 700; color: var(--ink); font-size: 1em; }
 .site-head nav { display: flex; gap: 18px; align-items: center; }
 .site-head nav a { color: var(--ink-2); white-space: nowrap; }
 .nav-settings { display: contents; }
