@@ -16,11 +16,12 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.4; }
 /* ---------- header ---------- */
 .site-head { border-bottom: 1px solid var(--line); background: var(--bg); }
 .site-head-inner { max-width: var(--page-wide); margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { display: inline-flex; align-items: center; gap: .55em; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
-.brand:hover { text-decoration: none; }
-.brand img { display: block; width: 32px; height: 32px; flex: none; }
+.brand { display: inline-flex; align-items: center; gap: .6em; font-family: var(--serif); font-weight: 700; font-size: 1.15rem; color: var(--ink); white-space: nowrap; }
+.brand a { color: inherit; display: inline-flex; align-items: center; }
+.brand a:hover { text-decoration: none; }
+.brand-mark svg { display: block; width: 26px; height: 30px; }
+.brand-sep { width: 1px; height: 22px; background: var(--ink-3); opacity: .45; flex: none; }
 .brand span { font-weight: 400; color: var(--ink-3); font-size: .9em; }
-.brand .brand-name { font-weight: 700; color: var(--ink); font-size: 1em; }
 .site-head nav { display: flex; gap: 18px; align-items: center; }
 .site-head nav a { color: var(--ink-2); white-space: nowrap; }
 .nav-settings { display: contents; }
@@ -64,7 +65,7 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.4; }
 }
 @media (pointer: coarse) {
   .font-size button, .theme-toggle { min-height: 44px; min-width: 44px; }
-  .site-head nav a, .brand { display: inline-flex; align-items: center; min-height: 44px; }
+  .site-head nav a, .brand a { display: inline-flex; align-items: center; min-height: 44px; }
   .site-head nav { gap: 0 6px; }
   .site-head-inner { padding-top: 4px; padding-bottom: 4px; }
   .btn { min-height: 44px; }
