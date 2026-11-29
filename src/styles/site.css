@@ -1,8 +1,7 @@
 /* The shared look (tokens, base, header, page widths, pills) comes from the synced tiedy theme (src/styles/theme/);
    this file holds what is specific to the notes site. */
 :root { --dot: .55; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dot: .8; } }
-:root[data-theme="dark"] { --dot: .8; }
+@media (prefers-color-scheme: dark) { :root { --dot: .8; } }
 @media (max-width: 640px) { .site-head.menu-open nav a.nav-search { display: none; } }
 @media (pointer: coarse) {
   .chips { gap: 8px; }
