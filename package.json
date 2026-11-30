@@ -3,12 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "export": "python3 scripts/export.py",
     "dev": "astro dev",
     "build": "astro build && python3 scripts/subset_font.py && pagefind --site dist --force-language zh",
     "index:dev": "pagefind --site dist --output-path public/pagefind --force-language zh",
     "preview": "astro preview",
-    "board": "python3 scripts/build_board.py",
     "theme": "sh scripts/sync_theme.sh"
   },
   "dependencies": {

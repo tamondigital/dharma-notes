@@ -1,5 +1,4 @@
 // Note markdown -> HTML, with 〔行N〕 citations folded into quiet markers.
-// The citation grammar is ported from decorate() in mani/webui/static/js/notes.js.
 import { marked } from "marked";
 import { url, sutraData, sutraUrl, entityUrl, hasEntity, cbetaUrl } from "./data";
 
