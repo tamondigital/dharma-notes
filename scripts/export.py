@@ -303,7 +303,8 @@ def export_channel(ch: str, mani: Path, lesson_key, lessons: dict, exclude=()) -
                 e["date"] = e.get("date") or hdr.get("上傳日期")
                 e["duration"] = e.get("duration") or hdr.get("時長")
                 sidecar = lesson_key.find_lesson_file(art_root / pl, "*時間軸.json", no)
-                data = {"lines": text.splitlines(),
+                # a local path (frontmatter output_file) is blanked, never removed: 〔行NNN〕 counts lines
+                data = {"lines": ["" if "/Users/" in ln else ln for ln in text.splitlines()],
                         "t": {} if e.get("raw") else line_times(lesson_key, final, sidecar)}
                 p = PUBLIC_DATA / f"{key}.json"
                 p.parent.mkdir(parents=True, exist_ok=True)
@@ -553,7 +554,7 @@ def main():
         (CONTENT / old).unlink(missing_ok=True)
 
     flagged = [(k, l) for k, e in noted.items() for l in public_voice.audit(e["_body"])
-               if re.search(r"(?:法師|師)[^。，；]{0,8}(?<!無)誤(?!導|讀|會|解)", l)]
+               if re.search(r"(?:法師|師)[^。，；]{0,8}(?<!無)誤(?!導|讀|會|解)|" + public_voice.PRIVATE, l, re.I)]
     for k, l in flagged[:20]:
         print(f"  public voice? {k}: {l[:100]}", file=sys.stderr)
     print(f"{len(channels)} channel(s), {sum(len(c['series']) for c in channels)} series, "
@@ -561,6 +562,11 @@ def main():
           f"{sum(len(v) for v in proofs.values())} verified quotes, {len(sutra_out)} sutras, "
           + ", ".join(f"{len(v)} {k}" for k, v in entities.items())
           + f"; {len(flagged)} line(s) for public-voice review")
+    private = [(k, l) for k, l in flagged if re.search(public_voice.PRIVATE, l, re.I)]
+    if private:
+        for k, l in private:
+            print(f"  PRIVATE {k}: {l[:100]}", file=sys.stderr)
+        sys.exit(f"refused: {len(private)} line(s) of internal wording would be published; extend public_voice.py")
 
 
 if __name__ == "__main__":
