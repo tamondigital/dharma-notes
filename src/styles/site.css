@@ -53,7 +53,7 @@
 .aside { grid-column: 1; grid-row: 2; border-top: 1px solid var(--line); padding-top: 12px; font-size: .84rem; }
 @media (min-width: 960px) and (min-height: 501px) {
   .reader { grid-template-columns: 210px minmax(0, 1fr); gap: 40px; }
-  .side { display: block; grid-column: 1; grid-row: 1; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto;
+  .side { display: block; grid-column: 1; grid-row: 1; position: sticky; top: calc(16px + var(--head-off, 0px)); max-height: calc(100vh - 32px - var(--head-off, 0px)); overflow: auto;
     font-size: .84rem; padding-right: 4px; }
   .toc { display: block; margin-bottom: 18px; }
   .toc:not(:has(li)) { display: none; }
@@ -78,7 +78,7 @@
 }
 .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 
-.player { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; margin: 0 0 8px; }
+.player { position: sticky; top: var(--head-off, 0px); transition: top .2s ease-out; z-index: 5; background: var(--bg); padding: 8px 0; margin: 0 0 8px; }
 /* closed: only the bar stays, its ▶ brings the video back */
 .player:not(.open) > :not(.player-bar), .player:not(.open) :is(.pb-note, .pb-i:not([data-close-player])) { display: none; }
 .player.open .ic-show, .player:not(.open) .ic-close { display: none; }
@@ -362,7 +362,9 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
     min(var(--panel-w, clamp(340px, 30vw, 520px)), calc(100% - 468px));
     column-gap: 28px; align-items: start; }
   .reader-main > * { grid-column: 1; }
-  .reader-main > .player { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: 0; margin: 0; padding: 12px 0; }
+  /* the panel fills the window's right edge, where the 頂部 button would cover its transcript; the header still returns on scroll up */
+  html:has(.reader:not(.ts-mode) .reader-main > .player) .to-top { display: none; }
+  .reader-main > .player { grid-column: 2; grid-row: 1 / span 60; position: sticky; top: var(--head-off, 0px); margin: 0; padding: 12px 0; }
   .reader-main > .player .player-frame { width: 100%; max-height: none !important; margin: 0 !important; }
   .reader-main .pb-mini { display: none !important; }
   /* the handle on the panel's left edge (player.js) */
@@ -377,7 +379,7 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
   .panel-dragging iframe { pointer-events: none; }
 
   /* note page: video, controls, then the follow-along transcript filling the rest of the height */
-  .reader-main > .player { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  .reader-main > .player { height: calc(100vh - var(--head-off, 0px)); height: calc(100dvh - var(--head-off, 0px)); transition: top .2s ease-out, height .2s ease-out; display: flex; flex-direction: column; }
   .reader-main > .player.no-ts { height: auto; }
   .reader-main > .player > .player-body, .reader-main > .player:not(.open) > .player-body { display: contents; }
   .reader-main > .player:not(.open) .player-frame { display: none; }
@@ -393,7 +395,7 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
      on top of one wide column, so switching looks the same as reloading there */
   .reader.ts-mode .side, .reader.ts-mode .panel-grip { display: none !important; }
   .reader.ts-mode .reader-main { display: block; max-width: none; }
-  .reader.ts-mode .reader-main > .player { position: sticky; top: 0; height: auto; display: block; padding: 8px 0; margin: 0 0 8px; }
+  .reader.ts-mode .reader-main > .player { position: sticky; top: var(--head-off, 0px); height: auto; display: block; padding: 8px 0; margin: 0 0 8px; }
   .reader.ts-mode .reader-main > .player .player-frame { width: auto; max-height: 42vh !important; margin: 0 auto !important; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }

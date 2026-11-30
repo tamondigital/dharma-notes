@@ -118,6 +118,7 @@ import { url } from "../lib/data";
     .board-wrap { display: block; position: relative; height: calc(100dvh - 210px); min-height: 360px; }
     #board-side, #board-canvas { position: absolute; inset: 0; }
     .board-wrap[data-view="side"] #board-canvas, .board-wrap[data-view="board"] #board-side { visibility: hidden; pointer-events: none; }
+    :root { --to-top-lift: 56px; }
     .board-tabs { display: flex; position: sticky; bottom: 0; z-index: 20; gap: 6px; padding: 8px 0; background: var(--bg); }
     .board-tabs button { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface, var(--bg)); color: var(--ink-2); font: inherit; font-weight: 700; }
     .board-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
