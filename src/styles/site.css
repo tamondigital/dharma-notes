@@ -77,6 +77,24 @@
   .aside { border-top: 0; padding-top: 0; }
   .reader-main { grid-column: 2; }
 }
+/* folding the left column (reader.js): « at its top folds it into a thin rail, » on the rail opens it again */
+.side-open, .side-close { display: none; }
+@media (min-width: 960px) and (min-height: 501px) {
+  .side-close { display: flex; float: right; align-items: center; justify-content: center; width: 26px; height: 26px; margin: -4px 0 0 6px;
+    padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink-3); font: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+  .reader.side-off { grid-template-columns: auto minmax(0, 1fr); gap: 24px; }
+  .reader.side-off .side { display: none; }
+  .reader.side-off .side-open { display: flex; flex-direction: column; align-items: center; gap: 6px; grid-column: 1; grid-row: 1;
+    position: sticky; top: calc(16px + var(--head-off, 0px)); width: 28px; padding: 8px 0; border: 1px solid var(--line); border-radius: 6px;
+    background: none; color: var(--ink-3); font: inherit; font-size: .8rem; line-height: 1; cursor: pointer; }
+  .side-open-t { writing-mode: vertical-rl; letter-spacing: .2em; }
+  .side-close:hover, .reader .side-open:hover { color: var(--ink); background: var(--accent-soft); }
+}
+@media (min-width: 960px) and (min-height: 501px) and (pointer: coarse) {
+  .side-close { width: 44px; height: 44px; margin-top: -12px; }
+  .reader.side-off .side-open { width: 44px; }
+}
+.reader.ts-mode .side-open { display: none !important; }
 .toc ol { list-style: none; margin: 0; padding: 0; }
 .toc a { display: block; padding: 4px 8px; color: var(--ink-3); border-left: 2px solid transparent; line-height: 1.45; }
 .toc a:hover { color: var(--ink); text-decoration: none; }
@@ -382,6 +400,8 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
   body:has(.page.wide) .site-head-inner { max-width: 1680px; }
   .reader { gap: 32px; }
   .reader-main:not(:has(> .player)) { max-width: 860px; }
+  /* left column folded and no panel: the note keeps its measure and sits in the middle */
+  .reader.side-off .reader-main:not(:has(> .player)) { margin-inline: auto; }
 
   /* the note on the left, the panel on the right, stuck to the screen for the note's whole length.
      The standalone transcript page keeps the stacked layout (video docked above one wide column of text):

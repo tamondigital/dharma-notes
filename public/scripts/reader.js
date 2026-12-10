@@ -322,6 +322,28 @@
     }
   }
 
+  // ---------- left column: fold into a rail on a wide screen; the choice is kept (the page applies it before paint) ----------
+  if (reader) {
+    const open = reader.querySelector(".side-open"), close = reader.querySelector(".side-close");
+    const sideWide = matchMedia("(min-width: 960px) and (min-height: 501px)");
+    const setSide = (off, moveFocus) => {
+      reader.classList.toggle("side-off", off);
+      try { localStorage.setItem("side-off", off ? "1" : "0"); } catch (e) {}
+      if (moveFocus) (off ? open : close)?.focus();
+    };
+    open?.addEventListener("click", () => setSide(false, true));
+    close?.addEventListener("click", () => setSide(true, true));
+    // \ toggles it, except while typing
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "\\" || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+      if (!sideWide.matches || reader.classList.contains("ts-mode")) return;
+      if (ev.target.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])")) return;
+      ev.preventDefault();
+      const off = !reader.classList.contains("side-off");
+      setSide(off, reader.contains(document.activeElement) && (document.activeElement === open || close.parentElement.contains(document.activeElement)));
+    });
+  }
+
   // ---------- TOC highlight ----------
   const links = [...document.querySelectorAll(".toc a")];
   if (links.length && "IntersectionObserver" in window) {
