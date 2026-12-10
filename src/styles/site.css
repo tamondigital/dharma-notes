@@ -535,3 +535,8 @@ a.ent:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .nf-search .btn { flex: none; min-height: 44px; padding: 0 18px; font-size: .95rem; }
 .nf-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 0; padding: 0; }
 .nf-links a { display: inline-flex; align-items: center; min-height: 32px; }
+/* home: one group of series per teacher, its heading linking to that teacher's page */
+.home-ch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.home-ch a { color: var(--ink); }
+.home-ch a:hover { color: var(--accent); }
+.home-ch .muted { font-family: var(--sans); font-size: .85rem; font-weight: 400; }
