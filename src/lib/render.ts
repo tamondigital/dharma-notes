@@ -24,6 +24,10 @@ function citeMarker(inner: string): string {
 const sutraId = (name: string) => sutraData.alias[name.split(/[·・〈]/)[0].trim()];
 
 function decorate(html: string): string {
+  // text diagrams pad each line with spaces so the 〔行N〕 line up in a column; that only holds if a CJK
+  // character is exactly two spaces wide, which the serif font is not. Once the citation is a ● dot the
+  // padding is just a ragged gap, so a run of spaces before one goes and the dot sits after its line.
+  html = html.replace(/[ 　]{2,}(?=〔行\d)/g, "");
   html = html.replace(/〔(行\d[^〕<]*)〕/g, (_m, inner) => citeMarker(inner));
   // 《sutra》 → sutra index; 〔person〕 / ［place］ → entity page, when one exists
   html = html.replace(/《([^《》<]{1,24})》/g, (m, n) => {
