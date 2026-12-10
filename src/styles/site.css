@@ -39,7 +39,8 @@
 .lesson-list .t { font-family: var(--serif); font-weight: 600; }
 /* the clamp lives on an inner span: on the padded .scope box, overflow clips at the padding edge
    and the bottom padding shows the top half of line 3 */
-.lesson-list .scope { grid-column: 2; color: var(--ink-2); font-size: .88rem; line-height: 1.6; }
+/* not the note page's boxed .scope (below): plain text under the title */
+.lesson-list .scope { grid-column: 2; color: var(--ink-2); font-size: .88rem; line-height: 1.6; margin: 2px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .lesson-list .scope .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lesson-list .meta { grid-column: 2; color: var(--ink-3); font-size: .78rem; }
 
@@ -143,7 +144,7 @@
 .follow p:hover { color: var(--ink); }
 .follow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .follow p.on { color: var(--ink); background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
-.follow .tm { position: absolute; left: 0; width: 3.4em; text-align: right; font-family: var(--sans); font-size: .7rem; top: 6px; font-variant-numeric: tabular-nums; }
+.follow .tm { position: absolute; left: 0; width: 3.4em; text-align: right; font-family: var(--sans); font-size: .75rem; top: 6px; font-variant-numeric: tabular-nums; }
 .follow p.muted { padding-left: 6px; cursor: default; }
 .follow .fg { content-visibility: auto; }
 /* drag handle under the panel to make it taller or shorter */
@@ -273,7 +274,7 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
 .ts p:target, .ts p.hl { background: var(--accent-soft); }
 .ts .tc {
   position: absolute; left: 0; top: 9px; width: 4em; text-align: right; font-family: var(--sans);
-  font-size: .72rem; color: var(--ink-3); line-height: 1.6; font-variant-numeric: tabular-nums;
+  font-size: .75rem; color: var(--ink-3); line-height: 1.6; font-variant-numeric: tabular-nums;
 }
 .ts .tc:hover { color: var(--accent); text-decoration: none; }
 .ts .tc .ln { display: none; }
@@ -292,6 +293,8 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
 .sx-filters label { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
 .sx-filters select { max-width: 16em; padding: 4px 8px; font: inherit; color: var(--ink); background: var(--surface);
   border: 1px solid var(--line); border-radius: 6px; }
+/* phones: 16px keeps iOS from zooming in on focus, and a finger-sized height */
+@media (pointer: coarse) { .sx-filters select { font-size: 16px; min-height: 44px; } }
 .sx-hint { font-size: .8rem; margin: 10px 0 0; }
 .sx-status { font-size: .88rem; margin: 14px 0 4px; }
 .sx-results { list-style: none; margin: 0; padding: 0; }
@@ -414,11 +417,46 @@ a.ent:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .chips a { padding: 2px 10px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); font-size: .82rem; line-height: 1.7; }
 .chips a:hover { color: var(--accent); text-decoration: none; }
-.chips.big a { font-family: var(--serif); font-size: .95rem; background: var(--surface); border: 1px solid var(--line);
-  color: color-mix(in srgb, var(--ink) calc(var(--w, 1) * 100%), var(--ink-3)); }
-.chips.big small { color: var(--ink-3); font-family: var(--sans); font-size: .7rem; margin-left: 4px; }
-.chips.big i { font-style: normal; font-size: .65rem; color: var(--mark); margin-left: 3px; }
-.tabs { display: flex; gap: 16px; flex-wrap: wrap; margin: 16px 0 0; font-size: .9rem; }
+/* 名相・人物・地名 index: a type switch and filter that stay in reach, then a scannable grid of names */
+.e-tools { position: sticky; top: var(--head-off, 0px); z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  margin: 20px 0 0; padding: 10px 0; background: var(--bg); border-bottom: 1px solid var(--line); transition: top .2s ease-out; }
+.e-tools .seg-switch { font-size: .92rem; }
+.e-n { margin-left: 6px; font-size: .75rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.e-find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; flex: 1 1 260px; }
+.e-find[hidden] { display: none; }
+.e-find input[type="search"] { flex: 1 1 200px; min-width: 0; min-height: 40px; padding: 8px 14px; font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 99px; }
+.e-find input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+.e-gl { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: .88rem; color: var(--ink-2); cursor: pointer; }
+.e-gl input { width: 18px; height: 18px; accent-color: var(--accent); }
+.e-status { font-size: .85rem; margin: 8px 0 0; }
+.e-status:empty { margin: 0; }
+.e-sec { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+/* with the switch showing the type, the section's own heading is kept for screen readers only (as .vh) */
+.e-js .e-h { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (orientation: landscape) and (max-height: 500px) { .e-tools { position: static; } }
+.e-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); gap: 0 20px; }
+.e-list li { border-bottom: 1px solid var(--line); min-width: 0; }
+.e-list li[hidden] { display: none; }
+.e-js .e-sec:not(.all):not(.filtering) li.more { display: none; }
+.e-list a { display: flex; align-items: baseline; gap: 6px; min-height: 40px; padding: 8px 6px; color: var(--ink); border-radius: 4px; }
+.e-list a:hover { background: var(--surface); text-decoration: none; }
+.e-list a:hover .e-name { color: var(--accent); }
+.e-name { font-family: var(--serif); font-size: 1rem; overflow-wrap: anywhere; }
+/* text in --accent: light --mark is 3.4:1 on the page, too faint at this size; the border keeps the mark colour */
+.e-list i { flex: none; font-style: normal; font-size: .75rem; line-height: 1.5; padding: 0 5px; border-radius: 4px; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--mark) 45%, transparent); }
+.e-list small { flex: none; margin-left: auto; color: var(--ink-3); font-size: .75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.e-more { margin: 18px 0 0; text-align: center; }
+.e-more[hidden], .e-empty[hidden] { display: none; }
+.e-sec.filtering .e-more { display: none; }
+.e-empty { margin: 16px 0; }
+@media (max-width: 640px) {
+  .e-tools { gap: 8px; }
+  .e-tools .seg-switch { width: 100%; }
+  .e-tools .seg-switch a { flex: 1; justify-content: center; padding: 0 8px; }
+  .e-list { grid-template-columns: repeat(auto-fill, minmax(9em, 1fr)); gap: 0 12px; }
+}
 .gloss { margin: 16px 0; padding: 12px 18px; background: var(--surface); border-left: 3px solid var(--mark);
   border-radius: 0 8px 8px 0; font-family: var(--serif); line-height: 1.9; color: var(--ink-2); }
 .gloss p { margin: 0; }

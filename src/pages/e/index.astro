@@ -1,7 +1,9 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { entities, entityUrl, ENTITY_TYPES } from "../../lib/data";
+import { entities, entityUrl, ENTITY_TYPES, url } from "../../lib/data";
 
+// how many names each type shows before 顯示全部 (all are in the HTML; the rest are only folded)
+const TOP = 120;
 const groups = ENTITY_TYPES.filter((t) => entities[t]).map((t) => ({
   type: t,
   items: Object.entries(entities[t])
@@ -12,17 +14,98 @@ const groups = ENTITY_TYPES.filter((t) => entities[t]).map((t) => ({
 <Base title="名相・人物・地名" description="筆記中出現的名相、人物、地名，以及講到它們的各講。">
   <h1>名相・人物・地名</h1>
   <p class="muted">筆記中出現在兩講以上的名相、人物與地名。點進去可看到每一講怎麼談它；有「釋」字的附丁福保《佛學大辭典》釋義。</p>
-  <nav class="tabs">{groups.map((g) => <a href={`#${g.type}`}>{g.type}（{g.items.length}）</a>)}</nav>
+
+  <div class="e-tools" id="e-tools">
+    <nav class="seg-switch" aria-label="類別">
+      {groups.map((g) => <a href={`#${g.type}`} data-type={g.type}>{g.type}<span class="e-n">{g.items.length}</span></a>)}
+    </nav>
+    <div class="e-find" hidden>
+      <input id="e-q" type="search" placeholder="篩選名稱…" aria-label="篩選名稱" autocomplete="off" />
+      <label class="e-gl"><input id="e-gloss" type="checkbox" /> 只看有釋義</label>
+    </div>
+  </div>
+  <p class="e-status muted" id="e-status" aria-live="polite"></p>
+
   {groups.map((g) => (
-    <section id={g.type}>
-      <h2 class="section-title">{g.type}</h2>
-      <p class="chips big">
-        {g.items.map((it) => (
-          <a href={entityUrl(g.type, it.name)} style={`--w:${Math.min(1, 0.35 + it.n / 60)}`}>
-            {it.name}<small>{it.n}</small>{it.gloss && <i>釋</i>}
-          </a>
+    <section id={g.type} class="e-sec" data-type={g.type}>
+      <h2 class="section-title e-h">{g.type}</h2>
+      <ol class="e-list">
+        {g.items.map((it, i) => (
+          <li class={i >= TOP ? "more" : undefined} data-g={it.gloss ? "" : undefined}>
+            <a href={entityUrl(g.type, it.name)}><span class="e-name">{it.name}</span>{it.gloss && <i title="附《佛學大辭典》釋義">釋</i>}<small>{it.n} 講</small></a>
+          </li>
         ))}
-      </p>
+      </ol>
+      {g.items.length > TOP && (
+        <p class="e-more" hidden><button class="btn" type="button" data-more>顯示全部 {g.items.length} 個{g.type}</button></p>
+      )}
+      <p class="e-empty muted" hidden>沒有符合的{g.type}。<a data-search href={url("search/")}>在筆記與逐字稿中搜尋</a></p>
     </section>
   ))}
+
+  <script is:inline>
+    // Runs only in the browser and only hides or shows what is already on the page: without it every name stays listed.
+    (function () {
+      var root = document.documentElement; root.classList.add("e-js");
+      var secs = [].slice.call(document.querySelectorAll(".e-sec"));
+      var tabs = [].slice.call(document.querySelectorAll("#e-tools .seg-switch a"));
+      var q = document.getElementById("e-q"), gl = document.getElementById("e-gloss"), status = document.getElementById("e-status");
+      var searchBase = document.querySelector("[data-search]").getAttribute("href");
+      document.querySelector(".e-find").hidden = false;
+      secs.forEach(function (s) {
+        s._items = [].slice.call(s.querySelectorAll("li")).map(function (li) {
+          return { li: li, name: li.querySelector(".e-name").textContent, g: li.hasAttribute("data-g") };
+        });
+        var more = s.querySelector(".e-more");
+        if (more) { more.hidden = false; more.querySelector("button").addEventListener("click", function () { s.classList.add("all"); more.hidden = true; }); }
+      });
+      function current() {
+        var h = decodeURIComponent(location.hash.slice(1));
+        return secs.some(function (s) { return s.id === h; }) ? h : secs[0].id;
+      }
+      function show() {
+        var t = current();
+        secs.forEach(function (s) { s.hidden = s.id !== t; });
+        tabs.forEach(function (a) { if (a.dataset.type === t) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+        filter();
+      }
+      function filter() {
+        var s = secs.filter(function (x) { return !x.hidden; })[0];
+        var term = q.value.trim(), onlyG = gl.checked, active = !!term || onlyG, n = 0;
+        s.classList.toggle("filtering", active);
+        s._items.forEach(function (it) {
+          var ok = (!term || it.name.indexOf(term) >= 0) && (!onlyG || it.g);
+          it.li.hidden = !ok; if (ok) n++;
+        });
+        var empty = s.querySelector(".e-empty");
+        empty.hidden = !active || n > 0;
+        if (term) empty.querySelector("a").href = searchBase + "?q=" + encodeURIComponent(term);
+        status.textContent = active ? (n ? "符合 " + n + " 個" + s.id : "") : "";
+        keepInView();
+      }
+      // a list that changed under the reader starts again just below the sticky bar
+      var bar = document.getElementById("e-tools");
+      function keepInView() {
+        var s = secs.filter(function (x) { return !x.hidden; })[0], b = bar.getBoundingClientRect().bottom;
+        var top = s.getBoundingClientRect().top;
+        if (top < b) window.scrollBy(0, top - b - 4);
+      }
+      tabs.forEach(function (a) {
+        a.addEventListener("click", function (e) { e.preventDefault(); history.replaceState(null, "", a.getAttribute("href")); show(); });
+      });
+      window.addEventListener("hashchange", show);
+      // pinyin / zhuyin input: wait until the characters are committed
+      q.addEventListener("input", function (e) { if (!e.isComposing) filter(); });
+      q.addEventListener("compositionend", filter);
+      gl.addEventListener("change", filter);
+      show();
+      // arriving with #人物 etc.: the switch shows which type is open, so start from the top of the page
+      // (after load: the browser's own jump to the anchor comes late)
+      if (location.hash) {
+        var toTop = function () { if (window.scrollY > 0 && window.scrollY < 1200) window.scrollTo(0, 0); };
+        requestAnimationFrame(toTop);
+        window.addEventListener("load", function () { setTimeout(toTop, 0); }, { once: true });
+      }
+    })();
+  </script>
 </Base>
