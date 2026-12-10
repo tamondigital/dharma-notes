@@ -15,17 +15,24 @@ const sutraNames = site.channels.flatMap((c) => c.series.filter((s) => s.lessons
 const homeDesc = `${one ? `${channelLabel(one)}於${one.name}` : ""}歷年講經的學習筆記與完整逐字稿：${sutraNames.slice(0, 3).join("")}等 ${nSeries} 部經論、${nNotes} 講。每篇筆記的論點都附逐字稿出處，可直接跳到影片對應的時間點聽法師原講。`;
 ---
 <Base title={homeTitle} noSuffix description={homeDesc} jsonld={graph({ ...websiteRef(), description: homeDesc, inLanguage: "zh-Hant" })}>
-  <section class="hero">
+  <section class="hero home-hero">
     <h1>{site.channels.length === 1 ? `${channelLabel(site.channels[0])}${site.title}` : site.title}</h1>
     <p>{site.channels.length === 1 && site.channels[0].teacher ? `${site.channels[0].teacher}` : ""}{site.tagline}</p>
-    <div class="stats">
-      <div><b>{nSeries}</b><span>部經論系列</span></div>
-      <div><b>{nNotes}</b><span>講學習筆記</span></div>
-      <div><b>{nTr}</b><span>講逐字稿</span></div>
-      <a href={url("e/")}><b>{nNames}</b><span>名相・人物・地名</span></a>
-      <a href={url("sutra/")}><b>{Object.keys(sutraData.sutras).length}</b><span>部引用經論</span></a>
-    </div>
+    <form class="sx-form home-search" role="search" action={url("search/")} method="get">
+      <input name="q" type="search" placeholder="搜尋經名、名相、人名…" aria-label="搜尋筆記與逐字稿" autocomplete="off" />
+      <button class="btn" type="submit">搜尋</button>
+    </form>
+    {/* filled by the script below from the player's saved place in this browser; stays hidden otherwise */}
+    <p class="resume" id="resume" hidden><a href=""><span class="resume-k">繼續</span><span class="resume-t"></span><span class="resume-at"></span></a></p>
   </section>
+
+  <div class="stats">
+    <div><b>{nSeries}</b><span>部經論系列</span></div>
+    <div><b>{nNotes}</b><span>講學習筆記</span></div>
+    <div><b>{nTr}</b><span>講逐字稿</span></div>
+    <a href={url("e/")}><b>{nNames}</b><span>名相・人物・地名 →</span></a>
+    <a href={url("sutra/")}><b>{Object.keys(sutraData.sutras).length}</b><span>部引用經論 →</span></a>
+  </div>
 
   {site.channels.map((c) => (
     <section>
@@ -34,4 +41,29 @@ const homeDesc = `${one ? `${channelLabel(one)}於${one.name}` : ""}歷年講經
     </section>
   ))}
 
+  <script is:inline define:vars={{ resumeUrl: url("resume.json") }}>
+    // 繼續: the talk whose video was left most recently (player.js: localStorage "pos:<id>" = { t, d, at }).
+    // Written in ES5 like the old-browser script; any failure leaves the line hidden.
+    (function () {
+      var best = null;
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k || k.indexOf("pos:") !== 0) continue;
+          var v = JSON.parse(localStorage.getItem(k));
+          if (v && v.t && (!best || v.at > best.at)) best = { id: k.slice(4), t: v.t, at: v.at || 0 };
+        }
+      } catch (e) { return; }
+      if (!best || !window.fetch) return;
+      function tm(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x; }
+      fetch(resumeUrl).then(function (r) { return r.ok ? r.json() : null; }).then(function (map) {
+        var hit = map && map[best.id]; if (!hit) return;
+        var p = document.getElementById("resume"), a = p.querySelector("a");
+        a.href = hit[0];
+        p.querySelector(".resume-t").textContent = hit[1];
+        p.querySelector(".resume-at").textContent = tm(best.t);
+        p.hidden = false;
+      })["catch"](function () {});
+    })();
+  </script>
 </Base>

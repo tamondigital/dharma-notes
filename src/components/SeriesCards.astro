@@ -5,12 +5,27 @@ interface Props { c: Channel }
 const { c } = Astro.props;
 const noted = c.series.filter((s) => s.lessons.some((l) => l.has_note));
 const sutraName = (s: string | null) => s?.match(/《([^》]+)》/)?.[1] ?? null;
+// the latest upload date among the series' talks, as a plain fact
+const latest = (dates: (string | null | undefined)[]) => dates.filter(Boolean).sort().pop() ?? null;
 ---
-<div class="cards">
-  {noted.map((s) => (
-    <a class="card" href={seriesUrl(c, s)}>
-      <h3>{s.name}</h3>
-      <p>{s.lessons.filter((l) => l.has_note).length} 講{sutraName(s.home_sutra) && sutraName(s.home_sutra) !== s.name ? `・《${sutraName(s.home_sutra)}》` : ""}{s.home_sutra_id ? `・${s.home_sutra_id}` : ""}</p>
-    </a>
-  ))}
-</div>
+{/* ul > li > a.card: the theme makes every card in a row the same height */}
+<ul class="cards series-cards">
+  {noted.map((s) => {
+    const full = sutraName(s.home_sutra);
+    const n = s.lessons.filter((l) => l.has_note).length;
+    const last = latest(s.lessons.map((l) => l.date));
+    return (
+      <li>
+        <a class="card" href={seriesUrl(c, s)}>
+          <h3>{s.name}</h3>
+          {full && full !== s.name && <p class="sc-full">《{full}》</p>}
+          <p class="sc-meta">
+            <span>{n} 講</span>
+            {s.home_sutra_id && <span>{s.home_sutra_id}</span>}
+            {last && <span>最近 <time datetime={last}>{last}</time></span>}
+          </p>
+        </a>
+      </li>
+    );
+  })}
+</ul>
