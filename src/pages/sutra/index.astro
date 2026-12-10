@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { sutraData, sutraUrl } from "../../lib/data";
+import { sutraData, sutraUrl, url } from "../../lib/data";
 
 const rows = Object.entries(sutraData.sutras).map(([id, s]) => ({
   id, title: s.title ?? id, by: s.by, talks: s.talks.length,
@@ -12,16 +12,57 @@ const cited = rows.filter((r) => !r.home).sort((a, b) => b.talks - a.talks || b.
 <Base title="引用經論" description="各講引用的藏經典籍，以及引用它們的講次與經文。">
   <h1>引用經論</h1>
   <p class="muted">筆記所引用、並已對照 CBETA 的經論。點進去可看到哪些講次引用了它，以及所引的經文原句。</p>
-  <h2 class="section-title">講經本經</h2>
-  <ul class="sutra-list">
-    {home.map((r) => (
-      <li><a href={sutraUrl(r.id)}>{r.title}</a><span>{r.id}{r.by ? `・${r.by}` : ""}</span><em>{r.talks} 講・引文 {r.quotes} 則</em></li>
-    ))}
-  </ul>
-  <h2 class="section-title">其他引用經論（{cited.length}）</h2>
-  <ul class="sutra-list">
-    {cited.map((r) => (
-      <li><a href={sutraUrl(r.id)}>{r.title}</a><span>{r.id}{r.by ? `・${r.by}` : ""}</span><em>{r.talks} 講{r.quotes ? `・引文 ${r.quotes} 則` : ""}</em></li>
-    ))}
-  </ul>
+  {/* the filter (script below) only hides rows: without it every sutra stays listed */}
+  <div class="e-tools" id="sx-tools" hidden>
+    <div class="e-find">
+      <input id="su-q" type="search" placeholder="篩選經名、經號或譯者…" aria-label="篩選經論" autocomplete="off" />
+    </div>
+  </div>
+  <p class="e-status muted" id="su-status" aria-live="polite"></p>
+  <section class="su-sec">
+    <h2 class="section-title">講經本經</h2>
+    <ul class="sutra-list">
+      {home.map((r) => (
+        <li><a href={sutraUrl(r.id)}>{r.title}</a><span>{r.id}{r.by ? `・${r.by}` : ""}</span><em>{r.talks} 講・引文 {r.quotes} 則</em></li>
+      ))}
+    </ul>
+  </section>
+  <section class="su-sec">
+    <h2 class="section-title">其他引用經論（{cited.length}）</h2>
+    <ul class="sutra-list">
+      {cited.map((r) => (
+        <li><a href={sutraUrl(r.id)}>{r.title}</a><span>{r.id}{r.by ? `・${r.by}` : ""}</span><em>{r.talks} 講{r.quotes ? `・引文 ${r.quotes} 則` : ""}</em></li>
+      ))}
+    </ul>
+  </section>
+  <p class="e-empty muted" id="su-empty" hidden>沒有符合的經論。<a href={url("search/")}>在筆記與逐字稿中搜尋</a></p>
+
+  <script is:inline>
+    (function () {
+      var tools = document.getElementById("sx-tools"), q = document.getElementById("su-q");
+      var status = document.getElementById("su-status"), empty = document.getElementById("su-empty");
+      var link = empty.querySelector("a"), base = link.getAttribute("href");
+      var secs = [].slice.call(document.querySelectorAll(".su-sec")).map(function (s) {
+        return { el: s, items: [].slice.call(s.querySelectorAll("li")).map(function (li) {
+          var a = li.querySelector("a"), sp = li.querySelector("span");
+          return { li: li, text: (a.textContent + " " + sp.textContent).toLowerCase() };
+        }) };
+      });
+      tools.hidden = false;
+      function filter() {
+        var term = q.value.trim().toLowerCase(), total = 0;
+        secs.forEach(function (s) {
+          var n = 0;
+          s.items.forEach(function (it) { var ok = !term || it.text.indexOf(term) >= 0; it.li.hidden = !ok; if (ok) n++; });
+          s.el.hidden = !n; total += n;
+        });
+        empty.hidden = total > 0;
+        if (term) link.href = base + "?q=" + encodeURIComponent(q.value.trim());
+        status.textContent = term && total ? "符合 " + total + " 部" : "";
+      }
+      // pinyin / zhuyin input: wait until the characters are committed
+      q.addEventListener("input", function (e) { if (!e.isComposing) filter(); });
+      q.addEventListener("compositionend", filter);
+    })();
+  </script>
 </Base>

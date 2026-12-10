@@ -131,7 +131,8 @@ const jsonld = graph(
           <span hidden data-pagefind-filter="類型">筆記</span>
           {multiChannel && <span hidden data-pagefind-filter="講者">{channelLabel(c)}</span>}
         </div>
-        {l.scope && <p class="scope"><b>本講範圍</b>{plain(l.scope)}</p>}
+        {/* phones: folded to three lines so the video shows on the first screen (script below) */}
+        {l.scope && <p class="scope" id="scope"><span class="clamp"><b>本講範圍</b>{plain(l.scope)}</span><button class="scope-more" type="button" aria-expanded="false" aria-controls="scope" hidden>展開</button></p>}
         {!l.video_id && l.has_transcript && <div class="actions"><a class="btn" href="transcript/">逐字稿</a></div>}
       </header>
 
@@ -185,4 +186,14 @@ const jsonld = graph(
   <script is:inline src={url("scripts/player.js")} defer></script>
   <script is:inline src={url("scripts/reader.js")} defer></script>
   <script is:inline src={url("scripts/hl.js")} defer></script>
+  <script is:inline>
+    // 本講範圍: a 展開 button only where the CSS fold actually cuts the text; opened when a searched word (hl.js) is in it
+    document.addEventListener("DOMContentLoaded", function () {
+      var p = document.getElementById("scope"); if (!p) return;
+      var t = p.querySelector(".clamp"), b = p.querySelector(".scope-more");
+      function open(on) { p.classList.toggle("open", on); b.setAttribute("aria-expanded", on ? "true" : "false"); b.textContent = on ? "收合" : "展開"; }
+      if (p.querySelector("mark.hit")) { open(true); return; }
+      if (t.scrollHeight - t.clientHeight > 2) { b.hidden = false; b.addEventListener("click", function () { open(!p.classList.contains("open")); }); }
+    });
+  </script>
 </Base>
