@@ -1,0 +1,33 @@
+---
+// The home page's way in by text: each series as a row with one mark per talk. Marks for talks this browser has played
+// (player.js keeps "pos:<video id>") fill in, so the list doubles as where you are. Nothing is stored beyond that.
+import { seriesUrl, type Channel } from "../lib/data";
+
+interface Props { c: Channel }
+const { c } = Astro.props;
+const noted = c.series.filter((s) => s.lessons.some((l) => l.has_note));
+const sutraName = (s: string | null) => s?.match(/《([^》]+)》/)?.[1] ?? null;
+const latest = (dates: (string | null | undefined)[]) => dates.filter(Boolean).sort().pop() ?? null;
+---
+<ol class="paths">
+  {noted.map((s) => {
+    const full = sutraName(s.home_sutra);
+    const talks = s.lessons.filter((l) => l.has_note);
+    const last = latest(s.lessons.map((l) => l.date));
+    return (
+      <li>
+        <a class="path" href={seriesUrl(c, s)}>
+          <h3 class="p-name">{s.name}</h3>
+          {full && full !== s.name && <span class="p-full">《{full}》</span>}
+          <span class="p-track" aria-hidden="true">{talks.map((l) => <i data-v={l.video_id ?? undefined} />)}</span>
+          <span class="p-meta">
+            <span class="p-n">{talks.length} 講</span>
+            {s.home_sutra_id && <span>{s.home_sutra_id}</span>}
+            {last && <span>最近 <time datetime={last}>{last}</time></span>}
+            <span class="p-done" hidden></span>
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ol>

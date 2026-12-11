@@ -18,7 +18,7 @@
   --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   --serif-latin: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, var(--serif);
   --sans: -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-  --radius: 10px;
+  --radius: 3px; /* square-cornered controls and panels; the one bold mark is the .seal (chrome.css) */
   --page: 1080px;
   --page-wide: 1280px;
   --rail: 210px;

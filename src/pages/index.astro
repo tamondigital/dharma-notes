@@ -1,14 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
-import SeriesCards from "../components/SeriesCards.astro";
-import { site, url, allLessons, entities, sutraData, channelLabel } from "../lib/data";
+import ConceptField from "../components/ConceptField.astro";
+import SeriesPaths from "../components/SeriesPaths.astro";
+import { site, url, allLessons, sutraData, channelLabel } from "../lib/data";
 import { graph, websiteRef } from "../lib/seo";
 
 const lessons = allLessons();
 const nNotes = lessons.filter((x) => x.l.has_note).length;
 const nTr = lessons.filter((x) => x.l.has_transcript).length;
 const nSeries = site.channels.reduce((a, c) => a + c.series.filter((s) => s.lessons.some((l) => l.has_note)).length, 0);
-const nNames = Object.values(entities).reduce((a, d) => a + Object.keys(d).length, 0);
 const one = site.channels.length === 1 ? site.channels[0] : null;
 // generic on purpose: the teacher is named on each group of series below, so a second teacher only adds a group
 const homeTitle = site.title;
@@ -16,32 +16,65 @@ const sutraNames = site.channels.flatMap((c) => c.series.filter((s) => s.lessons
 const homeDesc = `${one ? `${channelLabel(one)}於${one.name}` : ""}歷年講經的學習筆記與完整逐字稿：${sutraNames.slice(0, 3).join("")}等 ${nSeries} 部經論、${nNotes} 講。每篇筆記的論點都附逐字稿出處，可直接跳到影片對應的時間點聽法師原講。`;
 ---
 <Base title={homeTitle} noSuffix description={homeDesc} jsonld={graph({ ...websiteRef(), description: homeDesc, inLanguage: "zh-Hant" })}>
-  <section class="hero home-hero">
-    <h1>{site.title}</h1>
-    <p>{site.tagline}</p>
-    <form class="sx-form home-search" role="search" action={url("search/")} method="get">
-      <input name="q" type="search" placeholder="搜尋經名、名相、人名…" aria-label="搜尋筆記與逐字稿" autocomplete="off" />
-      <button class="btn" type="submit">搜尋</button>
-    </form>
-    {/* filled by the script below from the player's saved place in this browser; stays hidden otherwise */}
-    <p class="resume" id="resume" hidden><a href=""><span class="resume-k">繼續</span><span class="resume-t"></span><span class="resume-at"></span></a></p>
-  </section>
-
-  <div class="stats">
-    <div><b>{nSeries}</b><span>部經論系列</span></div>
-    <div><b>{nNotes}</b><span>講學習筆記</span></div>
-    <div><b>{nTr}</b><span>講逐字稿</span></div>
-    <a href={url("e/")}><b>{nNames}</b><span>名相・人物・地名 →</span></a>
-    <a href={url("sutra/")}><b>{Object.keys(sutraData.sutras).length}</b><span>部引用經論 →</span></a>
+  <div class="home-top">
+    <section class="hero home-hero">
+      <h1>{site.title}</h1>
+      <p>{site.tagline}</p>
+      {/* the page's one seal (theme .seal): its main action */}
+      <form class="field-seal home-search" role="search" action={url("search/")} method="get">
+        <input name="q" type="search" placeholder="搜尋經名、名相、人名…" aria-label="搜尋筆記與逐字稿" autocomplete="off" />
+        <button class="seal" type="submit">搜尋</button>
+      </form>
+      <dl class="facts">
+        <div><dt>經論系列</dt><dd>{nSeries}</dd></div>
+        <div><dt>學習筆記</dt><dd>{nNotes} 講</dd></div>
+        <div><dt>逐字稿</dt><dd>{nTr} 講</dd></div>
+        <div><dt><a href={url("sutra/")}>引用經論</a></dt><dd>{Object.keys(sutraData.sutras).length} 部</dd></div>
+      </dl>
+    </section>
+    <ConceptField />
   </div>
 
   {site.channels.map((c) => (
-    <section>
-      <h2 class="section-title home-ch"><a href={url(`${c.slug}/`)}>{channelLabel(c)}・{c.name}</a><span class="muted">經論系列</span></h2>
-      <SeriesCards c={c} />
+    <section class="home-ch" aria-labelledby={`ch-${c.slug}`}>
+      <h2 class="ch-spine" id={`ch-${c.slug}`}><a href={url(`${c.slug}/`)}>{channelLabel(c)}・{c.name}</a></h2>
+      <div class="ch-body">
+        <p class="ch-sub">經論系列。每一格是一講，在這台裝置上聽過的會標出。</p>
+        <SeriesPaths c={c} />
+      </div>
     </section>
   ))}
 
+  <script is:inline>
+    // mark the talks this browser has played (player.js: localStorage "pos:<video id>"); nothing else is read
+    (function () {
+      var seen = {};
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("pos:") === 0) { var v = JSON.parse(localStorage.getItem(k)); if (v && v.t) seen[k.slice(4)] = 1; }
+        }
+      } catch (e) { return; }
+      var rows = document.querySelectorAll(".path");
+      for (var r = 0; r < rows.length; r++) {
+        var ticks = rows[r].querySelectorAll(".p-track i[data-v]"), n = 0;
+        for (var j = 0; j < ticks.length; j++) if (seen[ticks[j].getAttribute("data-v")]) { ticks[j].className = "on"; n++; }
+        if (n) { var d = rows[r].querySelector(".p-done"); d.textContent = "聽過 " + n; d.hidden = false; }
+      }
+    })();
+  </script>
+  {/* 繼續: a bar fixed to the foot of the window, like the player paused, so nothing on the page moves when it appears.
+      Filled by the script below from the player's saved place in this browser; stays hidden otherwise. */}
+  <div class="resume" id="resume" hidden>
+    <span class="resume-prog" aria-hidden="true"></span>
+    <div class="resume-in">
+      <span class="resume-k">上次聽到</span>
+      <a class="resume-link" href=""><span class="resume-t"></span></a>
+      <span class="resume-at"></span>
+      <a class="btn resume-go" href=""><span class="resume-play" aria-hidden="true"></span>繼續聽</a>
+      <button class="resume-x" type="button" aria-label="關閉，直到下次聽講">✕</button>
+    </div>
+  </div>
   <script is:inline define:vars={{ resumeUrl: url("resume.json") }}>
     // 繼續: the talk whose video was left most recently (player.js: localStorage "pos:<id>" = { t, d, at }).
     // Written in ES5 like the old-browser script; any failure leaves the line hidden.
@@ -52,18 +85,29 @@ const homeDesc = `${one ? `${channelLabel(one)}於${one.name}` : ""}歷年講經
           var k = localStorage.key(i);
           if (!k || k.indexOf("pos:") !== 0) continue;
           var v = JSON.parse(localStorage.getItem(k));
-          if (v && v.t && (!best || v.at > best.at)) best = { id: k.slice(4), t: v.t, at: v.at || 0 };
+          if (v && v.t && (!best || v.at > best.at)) best = { id: k.slice(4), t: Math.floor(v.t), d: v.d || 0, at: v.at || 0 };
         }
       } catch (e) { return; }
       if (!best || !window.fetch) return;
+      // closed with ✕: stays closed until the player saves a newer place
+      var shut = "resume-closed:" + best.id + "@" + best.at;
+      try { if (localStorage.getItem("resume-closed") === shut) return; } catch (e) {}
       function tm(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (x < 10 ? "0" : "") + x; }
       fetch(resumeUrl).then(function (r) { return r.ok ? r.json() : null; }).then(function (map) {
         var hit = map && map[best.id]; if (!hit) return;
-        var p = document.getElementById("resume"), a = p.querySelector("a");
-        a.href = hit[0];
+        var p = document.getElementById("resume");
+        p.querySelector(".resume-link").href = p.querySelector(".resume-go").href = hit[0];
         p.querySelector(".resume-t").textContent = hit[1];
-        p.querySelector(".resume-at").textContent = tm(best.t);
+        p.querySelector(".resume-at").textContent = tm(best.t) + (best.d ? " ／ " + tm(Math.floor(best.d)) : "");
+        if (best.d) p.querySelector(".resume-prog").style.width = Math.min(100, best.t / best.d * 100) + "%";
         p.hidden = false;
+        // the 頂部 button and the page's foot clear the bar (theme README: --to-top-lift)
+        var lift = function () { document.documentElement.style.setProperty("--to-top-lift", p.hidden ? "0px" : p.offsetHeight + "px"); };
+        lift(); window.addEventListener("resize", lift);
+        p.querySelector(".resume-x").addEventListener("click", function () {
+          p.hidden = true; lift();
+          try { localStorage.setItem("resume-closed", shut); } catch (e) {}
+        });
       })["catch"](function () {});
     })();
   </script>

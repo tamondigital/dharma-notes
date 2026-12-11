@@ -1,0 +1,99 @@
+---
+// The home page's way in by idea: the 名相 most talks discuss, set as a field of words. Without scripting every word is a
+// link to its own page; with it, a word opens a short card here (the dictionary gloss, one place a note discusses it,
+// the link to all of them) and 換一組 deals another set from the same pool. Plain facts only: no ranking words on the page.
+import { entities, entityUrl, lessonUrl, hlHash, lessonByKey, lessonTitle, url } from "../lib/data";
+
+const POOL = 120, SHOWN = 28;
+const clipGloss = (g: string | null) => {
+  if (!g) return null;
+  const first = g.split(/(?<=[。])/)[0];
+  return first.length > 90 ? first.slice(0, 90) + "…" : first;
+};
+const pool = Object.entries(entities["名相"] ?? {})
+  .sort((a, b) => b[1].talks.length - a[1].talks.length || a[0].localeCompare(b[0]))
+  .slice(0, POOL)
+  .map(([name, e], i) => {
+    const top = [...e.talks].sort((a, b) => b.n - a.n).find((t) => lessonByKey(t.key));
+    const x = top ? lessonByKey(top.key)! : null;
+    return {
+      name, rank: i, talks: e.talks.length, href: entityUrl("名相", name), gloss: clipGloss(e.gloss),
+      snip: top?.snip ?? null, from: x ? lessonTitle(x.s, x.l) : null, at: top ? lessonUrl(top.key) + hlHash([name]) : null,
+    };
+  });
+// three sizes by place in the pool, so the field has a shape; the order on screen is shuffled, not ranked
+const size = (rank: number) => (rank < 12 ? 3 : rank < 48 ? 2 : 1);
+const first = pool.filter((_, i) => i % Math.ceil(POOL / SHOWN) === 0).slice(0, SHOWN)
+  .sort((a, b) => (a.name.charCodeAt(0) * 7 + a.rank) % 13 - (b.name.charCodeAt(0) * 7 + b.rank) % 13);
+const lead = first.find((t) => size(t.rank) === 3) ?? first[0];
+const nAll = Object.values(entities).reduce((a, d) => a + Object.keys(d).length, 0);
+---
+<section class="cf" aria-labelledby="cf-h">
+  <div class="cf-head">
+    <h2 id="cf-h">從一個名相開始</h2>
+    <button class="btn cf-deal" type="button" hidden>換一組</button>
+  </div>
+  <ul class="cf-field" id="cf-field">
+    {first.map((t) => <li><a class={`cf-w s${size(t.rank)}`} href={t.href} data-name={t.name} aria-controls="cf-card" aria-expanded={t === lead ? "true" : "false"}>{t.name}</a></li>)}
+  </ul>
+  {/* one card is open from the start, so the field shows what a word opens (and works with scripting off) */}
+  <div class="cf-card" id="cf-card" aria-live="polite">
+    <p class="cf-term">{lead.name}</p>
+    {lead.gloss && <p class="cf-gloss">{lead.gloss}<span class="cf-cite">丁福保《佛學大辭典》</span></p>}
+    {lead.snip && lead.at && <a class="cf-snip" href={lead.at}><span class="cf-snip-t">{lead.snip}</span><span class="cf-from">{lead.from}</span></a>}
+    <a class="cf-more" href={lead.href}>{lead.talks} 講談到「{lead.name}」，看全部</a>
+  </div>
+  <p class="cf-all"><a href={url("e/")}>瀏覽全部 {nAll} 個名相、人物、地名</a></p>
+  <script type="application/json" id="cf-pool" set:html={JSON.stringify(pool.map((t) => ({ ...t, s: size(t.rank) }))).replace(/</g, "\\u003c")} />
+</section>
+
+<script is:inline>
+  (function () {
+    var poolEl = document.getElementById("cf-pool"), field = document.getElementById("cf-field"), card = document.getElementById("cf-card");
+    if (!poolEl || !field || !card) return;
+    var pool; try { pool = JSON.parse(poolEl.textContent); } catch (e) { return; }
+    var byName = {}; pool.forEach(function (t) { byName[t.name] = t; });
+    var deal = document.querySelector(".cf-deal"), SHOWN = field.children.length;
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function open(t, a) {
+      var on = field.querySelector('[aria-expanded="true"]'); if (on) on.setAttribute("aria-expanded", "false");
+      if (a) a.setAttribute("aria-expanded", "true");
+      card.textContent = "";
+      card.appendChild(el("p", "cf-term", t.name));
+      if (t.gloss) { var g = el("p", "cf-gloss", t.gloss); g.appendChild(el("span", "cf-cite", "丁福保《佛學大辭典》")); card.appendChild(g); }
+      if (t.snip && t.at) {
+        var q = el("a", "cf-snip"); q.href = t.at;
+        q.appendChild(el("span", "cf-snip-t", t.snip)); q.appendChild(el("span", "cf-from", t.from));
+        card.appendChild(q);
+      }
+      var all = el("a", "cf-more", t.talks + " 講談到「" + t.name + "」，看全部"); all.href = t.href;
+      card.appendChild(all);
+      card.hidden = false;
+    }
+    field.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a.cf-w");
+      if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      var t = byName[a.getAttribute("data-name")]; if (!t) return;
+      ev.preventDefault();
+      if (a.getAttribute("aria-expanded") === "true") { a.setAttribute("aria-expanded", "false"); card.hidden = true; return; }
+      open(t, a);
+    });
+    // a new set on every visit and on 換一組; the card opens on a large word that has a gloss, so it always shows something
+    function dealSet() {
+      var p = pool.slice();
+      for (var i = p.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = p[i]; p[i] = p[j]; p[j] = x; }
+      p = p.slice(0, SHOWN);
+      field.textContent = "";
+      var lead = null, leadA = null;
+      p.forEach(function (t) {
+        var li = el("li"), a = el("a", "cf-w s" + t.s, t.name); a.href = t.href; a.setAttribute("data-name", t.name);
+        a.setAttribute("aria-controls", "cf-card"); a.setAttribute("aria-expanded", "false");
+        li.appendChild(a); field.appendChild(li);
+        if (!lead || (t.gloss && (!lead.gloss || t.s > lead.s))) { lead = t; leadA = a; }
+      });
+      open(lead, leadA);
+    }
+    dealSet();
+    if (deal) { deal.hidden = false; deal.addEventListener("click", dealSet); }
+  })();
+</script>

@@ -53,22 +53,22 @@ import { url } from "../lib/data";
 <style is:global>
   main.page.wide:has(#board-canvas) { max-width: none; }
   .board-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .board-top #board-q { flex: 1 1 260px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface, var(--bg)); color: var(--ink); font: inherit; }
+  .board-top #board-q { flex: 1 1 260px; min-width: 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface, var(--bg)); color: var(--ink); font: inherit; }
   .board-tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .board-tools input, .board-tools select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface, var(--bg)); color: var(--ink); font: inherit; font-size: .85rem; max-width: 150px; }
+  .board-tools input, .board-tools select { padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface, var(--bg)); color: var(--ink); font: inherit; font-size: .85rem; max-width: 150px; }
   .btn.small { font-size: .82rem; padding: 3px 10px; }
   #board-status { font-size: .8rem; }
   .board-wrap { display: grid; grid-template-columns: 340px 1fr; gap: 12px; height: calc(100vh - 190px); min-height: 480px; }
-  #board-side { overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--surface, var(--bg)); font-size: .9rem; }
-  #board-canvas { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; cursor: grab; touch-action: none;
+  #board-side { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; background: var(--surface, var(--bg)); font-size: .9rem; }
+  #board-canvas { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); cursor: grab; touch-action: none;
     background: var(--bg) radial-gradient(circle, var(--line) 1px, transparent 1px) 0 0 / 22px 22px; }
   #board-canvas.dragging, #board-canvas.dragging * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   #board-canvas.text-select .bcard:not(.selecting) { user-select: none; -webkit-user-select: none; }
   #board-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   #board-svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
   .blink { fill: none; stroke: var(--ink-3); stroke-width: 1.6; }
-  .blabel { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: var(--surface, var(--bg)); border: 1px solid var(--line); border-radius: 12px; padding: 0 8px; font-size: .75rem; color: var(--ink-2); pointer-events: none; }
-  .bcard { position: absolute; background: var(--surface, var(--bg)); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .85rem; line-height: 1.6; box-shadow: 0 3px 12px #0002; }
+  .blabel { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: var(--surface, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 8px; font-size: .75rem; color: var(--ink-2); pointer-events: none; }
+  .bcard { position: absolute; background: var(--surface, var(--bg)); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font-size: .85rem; line-height: 1.6; box-shadow: 0 3px 12px #0002; }
   .bcard.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), 0 3px 12px #0002; }
   .bcard.appear { animation: bappear .45s ease-out; }
   @keyframes bappear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -88,19 +88,19 @@ import { url } from "../lib/data";
   .bcite { font-size: .72rem; color: var(--ink-3); }
   .bok { font-size: .72rem; color: var(--ink-2); }
   .bdiag { font-size: .72rem; line-height: 1.35; white-space: pre; overflow: auto; margin: 0; }
-  .bmini { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; background: var(--bg); cursor: grab; }
+  .bmini { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 10px; margin: 8px 0; background: var(--bg); cursor: grab; }
   .bm-x { max-height: 110px; overflow: hidden; font-size: .8rem; }
   .bm-ft { margin-top: 6px; }
   .bg-hd { font-weight: 700; font-size: .85rem; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
-  .bs-cur { border: 1px solid var(--accent); border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+  .bs-cur { border: 1px solid var(--accent); border-radius: var(--radius); padding: 10px; margin-bottom: 8px; }
   .bs-full { max-height: 260px; overflow: auto; margin-bottom: 6px; }
   .btx { border-left: 2px solid var(--accent); padding: 4px 8px; margin: 6px 0; font-size: .85rem; }
   .bconcepts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
-  .chip { border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; background: none; color: var(--ink-2); cursor: pointer; font: inherit; font-size: .8rem; }
+  .chip { border: 1px solid var(--line); border-radius: var(--radius); padding: 2px 10px; background: none; color: var(--ink-2); cursor: pointer; font: inherit; font-size: .8rem; }
   .chip.on, .chip:hover { border-color: var(--accent); color: var(--accent); }
-  .bconnect { display: flex; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--accent); border-radius: 8px; margin-bottom: 10px; }
-  .bconnect input { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; font-size: .85rem; }
-  .bpath { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 8px 0; background: var(--bg); }
+  .bconnect { display: flex; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--accent); border-radius: var(--radius); margin-bottom: 10px; }
+  .bconnect input { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); font: inherit; font-size: .85rem; }
+  .bpath { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; margin: 8px 0; background: var(--bg); }
   .bp-chain { font-weight: 700; color: var(--accent); margin-bottom: 6px; }
   .bp-step { border-left: 2px solid var(--line); padding: 2px 0 4px 8px; margin: 4px 0; font-size: .8rem; }
   .bp-step .bm-x { max-height: 70px; }
@@ -120,7 +120,7 @@ import { url } from "../lib/data";
     .board-wrap[data-view="side"] #board-canvas, .board-wrap[data-view="board"] #board-side { visibility: hidden; pointer-events: none; }
     :root { --to-top-lift: 56px; }
     .board-tabs { display: flex; position: sticky; bottom: 0; z-index: 20; gap: 6px; padding: 8px 0; background: var(--bg); }
-    .board-tabs button { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface, var(--bg)); color: var(--ink-2); font: inherit; font-weight: 700; }
+    .board-tabs button { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface, var(--bg)); color: var(--ink-2); font: inherit; font-weight: 700; }
     .board-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
     .phone-only { display: list-item; }
     .bc-body { max-height: 160px; }
