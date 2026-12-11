@@ -11,7 +11,7 @@ const nTr = lessons.filter((x) => x.l.has_transcript).length;
 const nSeries = site.channels.reduce((a, c) => a + c.series.filter((s) => s.lessons.some((l) => l.has_note)).length, 0);
 const one = site.channels.length === 1 ? site.channels[0] : null;
 // generic on purpose: the teacher is named on each group of series below, so a second teacher only adds a group
-const homeTitle = site.title;
+const homeTitle = `${site.title}｜經論講記的學習筆記與完整逐字稿`;
 const sutraNames = site.channels.flatMap((c) => c.series.filter((s) => s.lessons.some((l) => l.has_note)).map((s) => `《${s.name}》`));
 const homeDesc = `${one ? `${channelLabel(one)}於${one.name}` : ""}歷年講經的學習筆記與完整逐字稿：${sutraNames.slice(0, 3).join("")}等 ${nSeries} 部經論、${nNotes} 講。每篇筆記的論點都附逐字稿出處，可直接跳到影片對應的時間點聽法師原講。`;
 ---

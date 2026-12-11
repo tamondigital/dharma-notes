@@ -313,6 +313,8 @@ a.c {
   display: inline-block; width: 24px; height: 24px; vertical-align: super; margin: calc(.5em - 12px);
   position: relative; cursor: pointer; text-decoration: none;
 }
+/* consecutive dots: the second starts where the first's target ends, so neither target overlaps */
+a.c + a.c { margin-left: calc(12px - .5em); }
 a.c::before {
   content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px;
   border-radius: 50%; background: var(--mark); opacity: var(--dot); transition: transform .12s, opacity .12s;
