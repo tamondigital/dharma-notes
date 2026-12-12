@@ -286,7 +286,9 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
 .prose h2 { font-size: 1.35rem; margin: 2.4em 0 .7em; padding-bottom: .3em; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--player-h, 0px) + 16px); }
 .prose h3 { font-size: 1.12rem; margin: 1.8em 0 .5em; }
 .prose p, .prose li { margin: .6em 0; }
-.prose ul, .prose ol { padding-left: 1.4em; }
+.prose ul { padding-left: 1.4em; }
+/* a section clips what lies outside its box (content-visibility): the indent holds a two-digit marker */
+.prose ol { padding-left: 2.4em; }
 .prose li > ul, .prose li > ol { margin: .2em 0; }
 .prose li { margin: .3em 0; }
 .prose strong { font-weight: 700; color: var(--ink); }
