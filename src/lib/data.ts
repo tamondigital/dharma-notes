@@ -53,6 +53,12 @@ export interface SutraEntry {
 export interface EntityEntry { gloss: string | null; talks: { key: string; n: number; snip: string }[] }
 
 export const site = json<Site>("content/site.json");
+
+// the published English translations (translations.json, written with each dharma-translations snapshot): CBETA id → page
+export interface Translation { url: string; title_en: string }
+const translations: Record<string, Translation> = fs.existsSync(path.join(ROOT, "translations.json")) ? json("translations.json") : {};
+export const translationOf = (id: string | null | undefined): Translation | undefined => (id ? translations[id] : undefined);
+export const allTranslations = () => Object.entries(translations);
 export const sutraData = json<{ sutras: Record<string, SutraEntry>; alias: Record<string, string> }>("content/sutras.json");
 export const entities = json<Record<string, Record<string, EntityEntry>>>("content/entities.json");
 export const ENTITY_TYPES = ["名相", "人物", "地名"] as const;

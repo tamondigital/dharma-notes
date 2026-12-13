@@ -72,3 +72,7 @@ npm run index:dev # after a build: copy the search index into public/ so search 
 ## Link-preview images
 
 Every page shares a 1200×630 card. A series' pages (its table of contents, notes and transcripts) use `public/og/<channel>/<series>.png`; every other page, and a series without one, uses `public/og.png`. `python3 scripts/og_series.py` draws the missing series cards from `scripts/og-image.html` with headless Chrome (`--all` redraws every one); run it after a snapshot that adds or renames a series and commit `public/og/` with the snapshot.
+
+## Links to the English translations
+
+`translations.json` (CBETA id → page URL and English title) is written by mani's translations export with each dharma-translations snapshot; commit it here with that snapshot. A series whose home sutra has a translation, that sutra's page, and `llms.txt` link to it. Without the file the build links nothing.

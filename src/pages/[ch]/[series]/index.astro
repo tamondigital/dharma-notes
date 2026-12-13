@@ -1,6 +1,6 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import { allSeries, url, lessonUrl, transcriptUrl, lessonTitle, channelLabel, multiChannel, lecturer, teacherShort, seriesUrl, sutraUrl, cbetaUrl, sutraData, type Series, type Channel, plain } from "../../../lib/data";
+import { allSeries, url, lessonUrl, transcriptUrl, lessonTitle, channelLabel, multiChannel, lecturer, teacherShort, seriesUrl, sutraUrl, cbetaUrl, sutraData, translationOf, type Series, type Channel, plain } from "../../../lib/data";
 import { graph, breadcrumbs, abs, sectionRef, type Crumb, seriesImage } from "../../../lib/seo";
 
 export function getStaticPaths() {
@@ -21,6 +21,7 @@ const [sutraBefore, sutraAfter] = sutraId && s.home_sutra?.includes(sutraId)
   : [s.home_sutra, null];
 // for the description: "T0475，姚秦·鳩摩羅什譯" only when home_sutra has that plain shape
 const translator = sutraId ? s.home_sutra?.match(new RegExp(`${sutraId}（([^（）]+)）$`))?.[1] : null;
+const en = translationOf(s.home_sutra_id);
 const firstDate = s.lessons.map((l) => l.date).filter(Boolean).sort()[0];
 // lesson dates are YouTube upload dates, not when the talks were given
 const since = firstDate ? `影片 ${Number(firstDate.slice(0, 4))} 年 ${Number(firstDate.slice(5, 7))} 月起上傳，` : "";
@@ -52,6 +53,7 @@ const crumbs: Crumb[] = [["首頁", url("/")], ...(multiChannel ? [[channelLabel
     {s.teacher && <span>講師：{s.teacher}</span>}
     {s.home_sutra && <span>本經：{sutraAfter !== null ? <>{sutraBefore}<a href={sutraUrl(sutraId!)}>{sutraId}</a>{sutraAfter}</> : s.home_sutra}</span>}
     <span>{s.lessons.length} 講</span>
+    {en && <a href={en.url} lang="en" hreflang="en">英文試譯：{en.title_en}</a>}
   </div>
   {!hasNotes && <p class="raw-note" style="margin-top:16px">此系列的筆記尚在整理中，目前只有逐字稿（未經整理的字幕辨識稿）。</p>}
   <h2 class="section-title">講次</h2>

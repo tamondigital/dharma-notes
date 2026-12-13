@@ -1,5 +1,5 @@
 // /llms.txt (llmstxt.org): a plain map of the site for AI tools. Generated from the snapshot, like the pages.
-import { site, allLessons, channelLabel, lecturer, seriesUrl, url } from "../lib/data";
+import { site, allLessons, channelLabel, lecturer, seriesUrl, url, allTranslations } from "../lib/data";
 import { abs } from "../lib/seo";
 
 export function GET() {
@@ -31,6 +31,8 @@ export function GET() {
     `- [關於本站](${abs(url("about/"))})：整理方式與忠於原講的原則`,
     "",
   );
+  const en = allTranslations();
+  if (en.length) out.push("## 英文試譯", "", ...en.map(([id, t]) => `- [${t.title_en}](${t.url})（${id}）：依講經逐句英譯`), "");
   return new Response(out.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
   function multi(n: string) { return site.channels.length > 1 ? `${n}・` : ""; }
