@@ -10,7 +10,8 @@ function citeMarker(inner: string): string {
   const ranges: string[] = [];
   for (const m of ("、" + inner).matchAll(RANGE)) {
     const s = m[1], e = m[2] && Number(m[2]) > Number(s) ? m[2] : s;
-    ranges.push(s === e ? s : `${s}-${e}`);
+    const r = s === e ? s : `${s}-${e}`;
+    if (!ranges.includes(r)) ranges.push(r);
   }
   if (!ranges.length) return `〔${inner}〕`;
   const label = "逐字稿 行" + ranges.join("、").replace(/-/g, "–");
@@ -28,7 +29,9 @@ function decorate(html: string): string {
   // character is exactly two spaces wide, which the serif font is not. Once the citation is a ● dot the
   // padding is just a ragged gap, so a run of spaces before one goes and the dot sits after its line.
   html = html.replace(/[ 　]{2,}(?=〔行\d)/g, "");
-  html = html.replace(/〔(行\d[^〕<]*)〕/g, (_m, inner) => citeMarker(inner));
+  // brackets standing side by side (〔行17〕〔行21〕) are one place in the note: one dot, every range in its popover
+  html = html.replace(/〔行\d[^〕<]*〕(?:[ 　]*〔行\d[^〕<]*〕)*/g, (run) =>
+    citeMarker([...run.matchAll(/〔(行\d[^〕<]*)〕/g)].map((m) => m[1]).join("、")));
   // 《sutra》 → sutra index; 〔person〕 / ［place］ → entity page, when one exists
   html = html.replace(/《([^《》<]{1,24})》/g, (m, n) => {
     const id = sutraId(n);
