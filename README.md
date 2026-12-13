@@ -27,6 +27,10 @@ The 白板 page (`/board/`) lets a visitor put note cards on a whiteboard, expan
 
 Only series taught by a teacher in `TEACHERS` are included (now 體佛法師). On a phone (≤ 800 px) the cards and the board each fill the screen, switched by 卡片 / 白板 tabs; the board pinch-zooms and **全部** fits every card in view; the file tools fold into **⋯**. A term outside the index is found through Pagefind, so it works after `npm run build`, not under `npm run dev`. A visitor's boards stay in their browser: localStorage keys `dharma-notes:board:current` (the board on screen, saved on every change) and `dharma-notes:board:saved` (boards saved by name). They never reach a server, are per browser and device, and are lost if the visitor clears the site's data; **下載** / **開啟檔案** move a board between devices.
 
+### Note cards for the root page
+
+`src/lib/insights.ts` cuts short cards out of the notes at build time: each `###` story of §4 故事・公案, each row of the §7 譬喻 table, each bold-led item of §11 日常實踐, and the tables (4+ rows) and diagrams of §8 and §10. A card is the note's own text, `〔行NNN〕` and name markup removed and trimmed at a sentence end, and links to its place in the note (`#hl=`) and to the transcript line of its first citation. `/insights.json` gives the shard count and the cards per kind; `/insights/<n>.json` holds about 150 cards each, mixed by a hash of the card's place, so the root page fetches one small file and shows three cards of different kinds. No model and no export step: a new note brings its cards with the next build.
+
 ### Search-engine metadata
 
 - **Lesson pages** carry an `Article` (author and publisher: the site) with `datePublished` (the note's `generated.at`) and `dateModified` (its latest `verified` gate run). Both are in `content/site.json` as `published` and `modified`.
@@ -58,6 +62,7 @@ npm run index:dev # after a build: copy the search index into public/ so search 
 | `/board/` | 白板: whiteboard of note cards, paths between terms (in the browser, no AI) |
 | `/guide/` | Reading guide (閱讀說明) |
 | `/about/` | About the project (關於本站): principles, pipeline, usage notice |
+| `/insights.json`, `/insights/<n>.json` | Note cards for the tiedy.com root page (see below) |
 | `/sitemap-index.xml` | Sitemap |
 
 ## Deploy
