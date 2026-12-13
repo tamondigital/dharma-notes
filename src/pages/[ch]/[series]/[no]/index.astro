@@ -8,7 +8,7 @@ import {
   type Located,
 } from "../../../../lib/data";
 import { renderNote } from "../../../../lib/render";
-import { graph, breadcrumbs, metaDesc, abs, video, websiteRef, siteOrg, teacherNode, entityType, type Crumb } from "../../../../lib/seo";
+import { graph, breadcrumbs, metaDesc, abs, video, sectionRef, siteOrg, teacherNode, entityType, type Crumb } from "../../../../lib/seo";
 
 export function getStaticPaths() {
   return allLessons().filter((x) => x.l.has_note)
@@ -54,7 +54,7 @@ const jsonld = graph(
     publisher: siteOrg(),
     ...(l.published && { datePublished: l.published }),
     ...((l.modified ?? l.published) && { dateModified: l.modified ?? l.published }),
-    isPartOf: [{ "@type": "CreativeWorkSeries", name: s.name, url: abs(seriesUrl(c, s)) }, { "@id": websiteRef()["@id"] }],
+    isPartOf: [{ "@type": "CreativeWorkSeries", name: s.name, url: abs(seriesUrl(c, s)) }, { "@id": sectionRef()["@id"] }],
     ...(sutra && { about: { "@type": "CreativeWork", name: sutraTitle(sutra), identifier: sutra, sameAs: cbetaUrl(sutra) } }),
     ...(l.video_id && { isBasedOn: video(l.video_id, title, { date: l.date, duration: l.duration, description, creator: teacher }) }),
     ...(names.length > 0 && { mentions: names.slice(0, 20).map((n) => ({ "@type": entityType(n.type), name: n.name, url: abs(entityUrl(n.type, n.name)) })) }),

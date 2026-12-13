@@ -5,7 +5,7 @@ import {
   allLessons, url, lessonUrl, transcriptUrl, seriesUrl, lessonTitle, transcript, fmtTime, channelLabel, multiChannel, notesName, type Located,
 } from "../../../../lib/data";
 import { renderLine } from "../../../../lib/render";
-import { graph, breadcrumbs, metaDesc, abs, video, websiteRef, teacherNode, type Crumb } from "../../../../lib/seo";
+import { graph, breadcrumbs, metaDesc, abs, video, sectionRef, teacherNode, type Crumb } from "../../../../lib/seo";
 
 export function getStaticPaths() {
   return allLessons().filter((x) => x.l.has_transcript)
@@ -40,7 +40,7 @@ const jsonld = graph(
     name: `${title}・逐字稿`,
     url: abs(transcriptUrl(key)),
     inLanguage: "zh-Hant",
-    isPartOf: { "@id": websiteRef()["@id"] },
+    isPartOf: { "@id": sectionRef()["@id"] },
     ...(l.video_id && { about: video(l.video_id, title, { date: l.date, duration: l.duration, creator: teacherNode(c, s) }) }),
   },
   breadcrumbs(crumbs),

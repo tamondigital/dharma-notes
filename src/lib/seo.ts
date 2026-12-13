@@ -21,10 +21,14 @@ export const breadcrumbs = (items: Crumb[]) => ({
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: abs(path) })),
 });
 
-// with one teacher the site is also known as 「<teacher>講經筆記」
+// the one WebSite node is tiedy.com's, on the root page; this site is a section of it
+export const ROOT_WEBSITE = { "@type": "WebSite", "@id": "https://tiedy.com/#website", name: "tiedy", url: "https://tiedy.com/" };
+
+// with one teacher the section is also known as 「<teacher>講經筆記」
 const altName = site.channels.length === 1 ? `${channelLabel(site.channels[0])}${site.title}` : undefined;
-export const websiteRef = () => ({
-  "@type": "WebSite", "@id": abs(import.meta.env.BASE_URL) + "#website", name: site.title, ...(altName && { alternateName: altName }), url: abs(import.meta.env.BASE_URL),
+export const sectionRef = () => ({
+  "@type": "CollectionPage", "@id": abs(import.meta.env.BASE_URL) + "#section", name: site.title, ...(altName && { alternateName: altName }),
+  url: abs(import.meta.env.BASE_URL), isPartOf: ROOT_WEBSITE,
 });
 
 // the site as the author and publisher of the notes

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import ConceptField from "../components/ConceptField.astro";
 import SeriesPaths from "../components/SeriesPaths.astro";
 import { site, url, allLessons, sutraData, channelLabel } from "../lib/data";
-import { graph, websiteRef } from "../lib/seo";
+import { graph, sectionRef } from "../lib/seo";
 
 const lessons = allLessons();
 const nNotes = lessons.filter((x) => x.l.has_note).length;
@@ -15,7 +15,7 @@ const homeTitle = `${site.title}｜經論講記的學習筆記與完整逐字稿
 const sutraNames = site.channels.flatMap((c) => c.series.filter((s) => s.lessons.some((l) => l.has_note)).map((s) => `《${s.name}》`));
 const homeDesc = `${one ? `${channelLabel(one)}於${one.name}` : ""}歷年講經的學習筆記與完整逐字稿：${sutraNames.slice(0, 3).join("")}等 ${nSeries} 部經論、${nNotes} 講。每篇筆記的論點都附逐字稿出處，可直接跳到影片對應的時間點聽法師原講。`;
 ---
-<Base title={homeTitle} noSuffix description={homeDesc} jsonld={graph({ ...websiteRef(), description: homeDesc, inLanguage: "zh-Hant" })}>
+<Base title={homeTitle} noSuffix description={homeDesc} jsonld={graph({ ...sectionRef(), description: homeDesc, inLanguage: "zh-Hant" })}>
   <div class="home-top">
     <section class="hero home-hero">
       <h1>{site.title}</h1>

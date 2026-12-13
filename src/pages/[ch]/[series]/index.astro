@@ -1,7 +1,7 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import { allSeries, url, lessonUrl, transcriptUrl, lessonTitle, channelLabel, multiChannel, lecturer, teacherShort, seriesUrl, sutraUrl, cbetaUrl, sutraData, type Series, type Channel, plain } from "../../../lib/data";
-import { graph, breadcrumbs, abs, websiteRef, type Crumb } from "../../../lib/seo";
+import { graph, breadcrumbs, abs, sectionRef, type Crumb } from "../../../lib/seo";
 
 export function getStaticPaths() {
   return allSeries().map(({ c, s }) => ({ params: { ch: c.slug, series: s.slug }, props: { c, s } }));
@@ -36,7 +36,7 @@ const crumbs: Crumb[] = [["首頁", url("/")], ...(multiChannel ? [[channelLabel
       name: pageTitle,
       description,
       inLanguage: "zh-Hant",
-      isPartOf: websiteRef(),
+      isPartOf: sectionRef(),
       ...(translator && sutraId && { about: { "@type": "CreativeWork", name: s.home_sutra?.match(/《([^》]+)》/)?.[1] ?? s.name, identifier: sutraId, sameAs: cbetaUrl(sutraId) } }),
       mainEntity: {
         "@type": "ItemList",
