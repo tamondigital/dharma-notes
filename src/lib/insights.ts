@@ -15,7 +15,7 @@ export type Card = {
   talk?: string;        // the place in the transcript, from the first 〔行NNN〕
   from: string;         // lesson title
   by: string;           // teacher
-  more?: { from: string; at: string }[];  // 故事: the other talks that tell the same story
+  more?: { from: string; at: string }[];  // 故事, 譬喻: the other talks that tell the same story or use the same image
 };
 
 const CITE = /〔行[^〕]*〕/g;
@@ -153,11 +153,18 @@ function storyOf(t: string): { name: string; grams: Set<string> } | null {
   return { name, grams };
 }
 
-// one card per story: the first telling in site order, with the talks that tell it again
-function groupStories(cards: Card[]): Card[] {
+// one card per story or image: the first in site order, with the talks that tell or use it again
+// the image a 譬喻 card names, brackets and punctuation dropped: 鏡子與影像 in one talk is 鏡子與影像 in another. Only an
+// exact match groups — the same image often illustrates a different point, which the grouped card's links show.
+const imageOf = (t: string) => {
+  const name = t.replace(/[（(][^）)]*[）)]|[《》〈〉「」『』“”\s・·、，,／/]/g, "");
+  return name.length >= 2 ? { name: "譬喻:" + name, grams: new Set<string>() } : null;
+};
+
+function groupRepeats(cards: Card[]): Card[] {
   const seen = new Map<string, { card: Card; grams: Set<string> }[]>();
   return cards.filter((c) => {
-    const st = c.k === "故事" ? storyOf(c.t) : null;
+    const st = c.k === "故事" ? storyOf(c.t) : c.k === "譬喻" ? imageOf(c.t) : null;
     if (!st) return true;
     const told = seen.get(st.name) ?? [];
     const same = told.find((g) => !g.grams.size || !st.grams.size || [...st.grams].some((x) => g.grams.has(x)));
@@ -182,7 +189,7 @@ export function insightCards(): Card[] {
     if (sec["11"]) cards.push(...practices(sec["11"], base, url));
     for (const n of ["8", "10"]) if (sec[n]) cards.push(...figures(sec[n], base, url));
   }
-  return (_cards = groupStories(cards));
+  return (_cards = groupRepeats(cards));
 }
 
 // a card's shard: a hash of its place, so a build puts each card where the last one did and every shard mixes kinds
