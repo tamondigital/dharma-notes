@@ -1,5 +1,6 @@
 // Metadata for search engines and link previews: meta descriptions, JSON-LD.
-import { site, channelLabel, lecturer, type Series, type Channel } from "./data";
+import { existsSync } from "node:fs";
+import { site, channelLabel, lecturer, url, type Series, type Channel } from "./data";
 
 // Search results show roughly 80–100 CJK characters; cut at a sentence end when one falls in range.
 export function metaDesc(text: string, n = 100): string {
@@ -67,3 +68,13 @@ export const video = (id: string, name: string, o: { date?: string | null; durat
 
 // a list of nodes becomes one @graph document
 export const graph = (...nodes: object[]) => ({ "@context": "https://schema.org", "@graph": nodes });
+
+// a series' link-preview image (scripts/og_series.py writes public/og/<channel>/<series>.png); the site's og.png without one
+export type OgImage = { path: string; alt: string };
+export const seriesImage = (c: Channel, s: Series): OgImage => {
+  const rel = `og/${c.slug}/${s.slug}.png`;
+  const who = lecturer(s);
+  return existsSync(`${process.cwd()}/public/${rel}`)
+    ? { path: url(rel), alt: `${who ? `${who}講` : ""}《${s.name}》：講經的學習筆記與逐字稿` }
+    : { path: url("og.png"), alt: `${site.title}：講經的學習筆記與逐字稿` };
+};

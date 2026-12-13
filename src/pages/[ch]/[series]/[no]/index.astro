@@ -8,7 +8,7 @@ import {
   type Located,
 } from "../../../../lib/data";
 import { renderNote } from "../../../../lib/render";
-import { graph, breadcrumbs, metaDesc, abs, video, sectionRef, siteOrg, teacherNode, entityType, type Crumb } from "../../../../lib/seo";
+import { graph, breadcrumbs, metaDesc, abs, video, sectionRef, siteOrg, teacherNode, entityType, type Crumb, seriesImage } from "../../../../lib/seo";
 
 export function getStaticPaths() {
   return allLessons().filter((x) => x.l.has_note)
@@ -38,6 +38,7 @@ const crumbs: Crumb[] = [["首頁", url("/")], ...(multiChannel ? [[channelLabel
 const page = abs(lessonUrl(key));
 const teacher = teacherNode(c, s);
 const sutra = s.home_sutra_id && sutraData.sutras[s.home_sutra_id] ? s.home_sutra_id : null;
+const ogImage = seriesImage(c, s);
 const jsonld = graph(
   {
     "@type": "Article",
@@ -47,7 +48,7 @@ const jsonld = graph(
     url: page,
     mainEntityOfPage: page,
     inLanguage: "zh-Hant",
-    image: abs(url("og.png")),
+    image: abs(ogImage.path),
     // the notes are drawn from this 法師's talk; the site, not the 法師, wrote them
     ...(teacher && { contributor: teacher }),
     author: siteOrg(),
@@ -63,7 +64,7 @@ const jsonld = graph(
   { ...breadcrumbs(crumbs), "@id": `${page}#breadcrumb` },
 );
 ---
-<Base title={title} siteName={notesName(s)} description={description} type="article" jsonld={jsonld} wide>
+<Base title={title} siteName={notesName(s)} description={description} type="article" jsonld={jsonld} image={ogImage} wide>
   <div class="reader">
     {/* left column: 目次 and the related links; on a wide screen one sticky column, otherwise its two parts
         sit in the reader grid on their own (.side is display: contents) */}

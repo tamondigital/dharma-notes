@@ -68,3 +68,7 @@ npm run index:dev # after a build: copy the search index into public/ so search 
 ## Deploy
 
 `.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. To set it up, go to Settings → Pages and set Source to "GitHub Actions". The base path is `/dharma-notes` (see `astro.config.mjs`). The site is served at https://tiedy.com/dharma-notes/: `tiedy.com` is the custom domain of the `tamondigital.github.io` root repo, so every project site appears under it, and old github.io URLs redirect there.
+
+## Link-preview images
+
+Every page shares a 1200×630 card. A series' pages (its table of contents, notes and transcripts) use `public/og/<channel>/<series>.png`; every other page, and a series without one, uses `public/og.png`. `python3 scripts/og_series.py` draws the missing series cards from `scripts/og-image.html` with headless Chrome (`--all` redraws every one); run it after a snapshot that adds or renames a series and commit `public/og/` with the snapshot.
