@@ -156,7 +156,12 @@ function storyOf(t: string): { name: string; grams: Set<string> } | null {
 // one card per story or image: the first in site order, with the talks that tell or use it again
 // the image a 譬喻 card names, brackets and punctuation dropped: 鏡子與影像 in one talk is 鏡子與影像 in another. Only an
 // exact match groups — the same image often illustrates a different point, which the grouped card's links show.
+// image families: titles that name one image in many wordings. The mirror that shows whatever comes before it is one
+// image (鏡子, 鏡子與影像, 鏡照物, 鏡中影像 …); 鏡上痕, 磨鏡, 鏡中花, 八面鏡 and 望遠鏡 are other images and stay apart.
+const FAMILIES: [string, RegExp][] = [["鏡子", /^(?:鏡子|鏡與影|鏡照|鏡現|鏡面|鏡中影|鏡中相|鏡像)/]];
 const imageOf = (t: string) => {
+  const fam = FAMILIES.find(([, re]) => re.test(t));
+  if (fam) return { name: "譬喻:" + fam[0], grams: new Set<string>() };
   const name = t.replace(/[（(][^）)]*[）)]|[《》〈〉「」『』“”\s・·、，,／/]/g, "");
   return name.length >= 2 ? { name: "譬喻:" + name, grams: new Set<string>() } : null;
 };
