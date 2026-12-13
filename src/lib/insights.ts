@@ -15,13 +15,14 @@ export type Card = {
   talk?: string;        // the place in the transcript, from the first 〔行NNN〕
   from: string;         // lesson title
   by: string;           // teacher
-  more?: { from: string; at: string }[];  // 故事, 譬喻: the other talks that tell the same story or use the same image
+  // 故事, 譬喻: the other talks that tell the same story or use the same image, each with its own title, text and places
+  more?: { from: string; at: string; t: string; x?: string; of?: string; talk?: string }[];
 };
 
 const CITE = /〔行[^〕]*〕/g;
 const firstLine = (s: string) => s.match(/〔行(\d+)/)?.[1];
 // 〔名〕 and ［地名］ are the notes' name markup: the card shows the name alone
-const clean = (s: string) => plain(s).replace(CITE, "").replace(/〔([^〕]+)〕|［([^］]+)］/g, "$1$2").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/`/g, "").replace(/\s+/g, " ").trim();
+const clean = (s: string) => plain(s).replace(CITE, "").replace(/〔([^〕]+)〕|［([^］]+)］/g, "$1$2").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/`/g, "").replace(/[（(]\s*[）)]/g, "").replace(/\s+/g, " ").trim();
 
 // up to n characters, cut at the last sentence end inside them; a text with none that fits is cut at n with …
 function trim(s: string, n: number): string {
@@ -175,7 +176,7 @@ function groupRepeats(cards: Card[]): Card[] {
     const same = told.find((g) => !g.grams.size || !st.grams.size || [...st.grams].some((x) => g.grams.has(x)));
     if (!same) { told.push({ card: c, grams: st.grams }); seen.set(st.name, told); return true; }
     if (same.card.from !== c.from && !same.card.more?.some((m) => m.from === c.from))
-      (same.card.more ??= []).push({ from: c.from, at: c.at });
+      (same.card.more ??= []).push({ from: c.from, at: c.at, t: c.t, x: c.x, of: c.of, talk: c.talk });
     return false;
   });
 }
