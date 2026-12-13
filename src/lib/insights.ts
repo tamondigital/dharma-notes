@@ -15,6 +15,7 @@ export type Card = {
   talk?: string;        // the place in the transcript, from the first 〔行NNN〕
   from: string;         // lesson title
   by: string;           // teacher
+  more?: { from: string; at: string }[];  // 故事: the other talks that tell the same story
 };
 
 const CITE = /〔行[^〕]*〕/g;
@@ -132,7 +133,40 @@ function figures(body: string, base: Omit<Card, "k" | "t" | "at">, url: string):
 }
 
 // leading "3." / "A" / "8.1" numbering of a heading, and a trailing full stop
-const title = (s: string) => clean(s).replace(/^[\dA-Z]+(?:[-.、．][\dA-Z]+)*[.、．]?\s+/, "").replace(/[。：:]$/, "");
+// leading numbering ("3." "8-A" "(7)" "（1）"), brackets left empty by a cut citation, a trailing dash or stop
+const title = (s: string) => clean(s)
+  .replace(/^[(（][\dA-Z一二三四五六七八九十]+[)）]\s*|^[\dA-Z]+(?:[-.、．][\dA-Z]+)*[.、．]?\s+/, "")
+  .replace(/[（(][\s–—~〜、,，至]*[）)]/g, "").replace(/[\s–—~〜。：:]+$/, "");
+
+// the story a 故事 card tells: its name before the first ——／：「 without brackets, and the bigrams of what follows.
+// Two cards tell the same story when the names match and the rest is missing from one or shares a bigram: 百丈野狐
+// ——不落因果 vs 不昧因果 and 百丈野狐：不落因果與不昧因果 are one story; 廣欽老和尚：螟蛉之子 and 廣欽老和尚：「無來
+// 無去」 are two. Labels that are not a story's name ("法師自述" heads many different stories) never group.
+const NOT_A_STORY = new Set(["法師自述", "預告", "法師", "開場", "插敘", "附記"]);
+const SEP = /——|—|：|:|，|／|\/|「/;
+function storyOf(t: string): { name: string; grams: Set<string> } | null {
+  const [head, ...rest] = t.split(SEP);
+  const name = head.replace(/[（(][^）)]*[）)]/g, "").replace(/[《》〈〉「」『』“”\s]/g, "");
+  if (name.length < 2 || NOT_A_STORY.has(name)) return null;
+  const tail = rest.join("").replace(/[^\u4e00-\u9fff]/g, ""), grams = new Set<string>();
+  for (let i = 0; i + 1 < tail.length; i++) grams.add(tail.slice(i, i + 2));
+  return { name, grams };
+}
+
+// one card per story: the first telling in site order, with the talks that tell it again
+function groupStories(cards: Card[]): Card[] {
+  const seen = new Map<string, { card: Card; grams: Set<string> }[]>();
+  return cards.filter((c) => {
+    const st = c.k === "故事" ? storyOf(c.t) : null;
+    if (!st) return true;
+    const told = seen.get(st.name) ?? [];
+    const same = told.find((g) => !g.grams.size || !st.grams.size || [...st.grams].some((x) => g.grams.has(x)));
+    if (!same) { told.push({ card: c, grams: st.grams }); seen.set(st.name, told); return true; }
+    if (same.card.from !== c.from && !same.card.more?.some((m) => m.from === c.from))
+      (same.card.more ??= []).push({ from: c.from, at: c.at });
+    return false;
+  });
+}
 
 let _cards: Card[] | null = null;
 export function insightCards(): Card[] {
@@ -148,7 +182,7 @@ export function insightCards(): Card[] {
     if (sec["11"]) cards.push(...practices(sec["11"], base, url));
     for (const n of ["8", "10"]) if (sec[n]) cards.push(...figures(sec[n], base, url));
   }
-  return (_cards = cards);
+  return (_cards = groupStories(cards));
 }
 
 // a card's shard: a hash of its place, so a build puts each card where the last one did and every shard mixes kinds
