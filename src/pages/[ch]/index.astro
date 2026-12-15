@@ -35,7 +35,7 @@ const jsonld = graph(
   breadcrumbs(crumbs),
 );
 ---
-<Base title={pageTitle} description={description} jsonld={jsonld}>
+<Base title={`${pageTitle}：講經系列、學習筆記與逐字稿`} description={description} jsonld={jsonld}>
   <div class="crumbs"><a href={url("/")}>首頁</a> ›</div>
   <h1>{pageTitle}</h1>
   <p class="muted">{label}於{c.name}講經的學習筆記，共 {noted.length} 部經論系列、{nLessons} 講。每篇筆記的論點都附逐字稿出處，可直接跳到影片對應的時間點聽法師原講；經文字句以 CBETA 為準。</p>

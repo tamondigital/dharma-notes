@@ -6,7 +6,7 @@ import {
   type SutraEntry,
 } from "../../lib/data";
 import { sutraIndexable } from "../../lib/indexable.mjs";
-import { graph, breadcrumbs, abs } from "../../lib/seo";
+import { graph, breadcrumbs, abs, metaDesc } from "../../lib/seo";
 
 export function getStaticPaths() {
   return Object.entries(sutraData.sutras).map(([id, s]) => ({ params: { id }, props: { id, s } }));
@@ -22,9 +22,13 @@ const homeSeries = [...new Map(rows.filter((t) => t.home).map((t) => [t.x.s.slug
 const at = (key: string, quote?: string) => lessonUrl(key) + hlHash(quote ? [quote] : [], id);
 const label = (t: (typeof rows)[number]) => (multiChannel ? channelLabel(t.x.c) + "・" : "") + lessonTitle(t.x.s, t.x.l);
 const en = translationOf(id);
+const quoteCount = quoting.reduce((a, t) => a + t.quotes.length, 0);
+// what the page holds, then the first quoted line, so each description is its own
+const firstQuote = quoting[0]?.quotes[0]?.text;
+const description = metaDesc(`《${title}》${s.by ? `（${s.by}）` : ""}${id}：${rows.length} 講引用${quoteCount ? `，收錄 ${quoteCount} 段引用經文` : ""}${homeSeries.length ? `；講經系列：${homeSeries.map((x) => x.s.name).join("、")}` : ""}。${quoteCount ? "每段經文連到引用它的講次筆記" : "列出提到此經的講次"}，並連到 CBETA 原典全文。${firstQuote ? `「${firstQuote}」` : ""}`);
+const pageTitle = `《${title}》${id}：${quoteCount ? "講經引用經文與出處" : "講經引用出處"}`;
 ---
-<Base title={named} noindex={!sutraIndexable(s)}
-  description={`《${title}》${s.by ? `（${s.by}）` : ""}${id}：${rows.length} 講引用${quoting.length ? `，收錄 ${quoting.reduce((a, t) => a + t.quotes.length, 0)} 段引用經文` : ""}${homeSeries.length ? `；講經系列：${homeSeries.map((x) => x.s.name).join("、")}` : ""}。`}
+<Base title={pageTitle} noindex={!sutraIndexable(s)} description={description}
   jsonld={graph(
     breadcrumbs([["引用經論", url("sutra/")], [named, url(`sutra/${id}/`)]]),
     { "@type": "WebPage", url: abs(url(`sutra/${id}/`)), name: named, inLanguage: "zh-Hant",
