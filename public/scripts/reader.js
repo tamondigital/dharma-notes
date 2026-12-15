@@ -65,11 +65,13 @@
       const t = data && timeOf(data, s);
       const label = `行${s}${e !== s ? "–" + e : ""}`;
       const time = t ? `${t[1] ? "≈" : ""}${fmt(t[0])}` : "";
-      html += `<div class="pop-row"><div class="pop-head"><span>${label}${time ? " · " + time : ""}</span>` +
-        (t && videoId ? `<button class="play" data-seek="${t[0]}">▶ 播放</button>` : "") + `</div>` +
+      // each range carries its own two ways in: ▶ 播放 on the left, 在逐字稿中看 on the right
+      html += `<div class="pop-row"><div class="pop-head"><span class="pop-at">` +
+        (t && videoId ? `<button class="play" data-seek="${t[0]}">▶ 播放</button>` : "") +
+        `<span>${label}${time ? " · " + time : ""}</span></span>` +
+        `<a class="pop-ts" href="transcript/#L${s}">在逐字稿中看 →</a></div>` +
         (data ? `<p class="pop-text">${esc(excerpt(data, s, e))}</p>` : "") + `</div>`;
     }
-    html += `<div class="pop-foot"><a href="transcript/#L${ranges[0][0]}">在逐字稿中看 →</a></div>`;
     pop.innerHTML = html;
     place(pop);
   }

@@ -13,6 +13,7 @@
   /* the ● citation dot: a finger-sized hit area around it, without moving the text */
   a.c::after { content: ""; position: absolute; inset: -14px -14px; }
   .pop-head .play { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
+  .pop-ts { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 /* ---------- home: two ways in, by idea (the 名相 field) and by text (the series paths) ---------- */
@@ -347,7 +348,8 @@ mark.hit { background: var(--accent-soft); color: var(--accent); font-weight: 60
 .pop-text { margin: 4px 0 0; color: var(--ink-2); max-height: 7.5em; overflow: hidden;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 .pop-note { color: var(--ink-3); font-size: .78rem; margin-bottom: 4px; }
-.pop-foot { margin-top: 8px; text-align: right; font-size: .78rem; }
+.pop-at { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.pop-ts, .pop-head .play { flex: none; white-space: nowrap; }
 
 .proof { margin-top: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .proof summary { padding: 12px 16px; cursor: pointer; font-family: var(--serif); font-weight: 600; }
