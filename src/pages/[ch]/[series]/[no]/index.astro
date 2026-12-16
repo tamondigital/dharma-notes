@@ -146,6 +146,9 @@ const jsonld = graph(
         {l.scope && <p class="scope" id="scope"><span class="clamp"><b>本講範圍</b>{plain(l.scope)}</span><button class="scope-more" type="button" aria-expanded="false" aria-controls="scope" hidden>展開</button></p>}
         {!l.video_id && l.has_transcript && <div class="actions"><a class="btn" href="transcript/">逐字稿</a></div>}
       </header>
+      {/* phones (no left column): the lesson's title in a thin strip once the heading has scrolled away
+          (reader.js); under the docked player when there is one, else under the site header */}
+      {!l.video_id && <p class="lesson-bar" aria-hidden="true" data-pagefind-ignore data-nosnippet>{title}</p>}
 
       {l.video_id && (
         <div class="player open" id="player" data-pagefind-ignore data-nosnippet
@@ -157,6 +160,7 @@ const jsonld = graph(
               <div class="follow-grip" data-grip role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="拖曳或用上下鍵調整逐字稿高度"></div>
             </div>
           </div>
+          <p class="lesson-bar" aria-hidden="true" data-pagefind-ignore data-nosnippet>{title}</p>
           <PlayerBar current="note" note={lessonUrl(key)} transcript={l.has_transcript ? "transcript/" : undefined}
             toNote panel follow="逐字稿自動跟隨影片"
             hint="點筆記中的 ● 出處標記或逐字稿段落，影片跳到該處；「↓ 對應段落」捲到筆記中講到這裡的地方，有多處時再點一下跳到下一處。拖曳逐字稿下緣可調整高度。切換筆記／逐字稿時影片不中斷；播放位置也會記住，下次再來從原處接著播。" />

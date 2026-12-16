@@ -181,6 +181,20 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
   .side-title a { display: block; color: var(--ink-3); font-size: .78rem; font-weight: 500; margin-bottom: 2px; }
   .side-title a:hover { color: var(--ink); }
 }
+/* phones and short screens, where there is no left column: the lesson's title in a strip out of the flow
+   (so the text never jumps), hanging under the docked player or, with no video, under the site header.
+   Shown once the note's heading has scrolled away (reader.js .past-title). */
+.lesson-bar { display: none; }
+@media (max-width: 959px), (max-height: 500px) {
+  .lesson-bar { display: block; position: fixed; z-index: 3; left: 0; right: 0; top: var(--head-off, 0px); transition: top .2s ease-out, opacity .15s;
+    height: var(--bar-h); margin: 0; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: min(.8rem, 14px); line-height: var(--bar-h); font-weight: 600; color: var(--ink-2);
+    background: var(--bg); border-bottom: 1px solid var(--line); pointer-events: none; opacity: 0; visibility: hidden; }
+  .player > .lesson-bar { position: absolute; top: 100%; padding: 0; }
+  .reader.past-title .lesson-bar { opacity: 1; visibility: visible; }
+  .reader { --bar-h: 28px; }
+  .reader-main:not(:has(> .player)) .prose h2 { scroll-margin-top: calc(var(--bar-h) + 16px); }
+}
 .toc-h { font-size: .75rem; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 8px; font-weight: 600; }
 
 .note-head h1 { font-size: 1.7rem; margin: 4px 0 10px; }
@@ -204,7 +218,7 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
 
 .player { position: sticky; top: var(--head-off, 0px); transition: top .2s ease-out; z-index: 5; background: var(--bg); padding: 8px 0; margin: 0 0 8px; }
 /* closed: only the bar stays, its ▶ brings the video back */
-.player:not(.open) > :not(.player-bar), .player:not(.open) :is(.pb-note, .pb-i:not([data-close-player])) { display: none; }
+.player:not(.open) > :not(.player-bar, .lesson-bar), .player:not(.open) :is(.pb-note, .pb-i:not([data-close-player])) { display: none; }
 .player.open .ic-show, .player:not(.open) .ic-close { display: none; }
 .player:not(.open) [data-close-player] { padding: 0 12px 0 8px; color: var(--accent); }
 .player-frame { position: relative; aspect-ratio: 16 / 9; max-height: 42vh; margin: 0 auto; background: #000; border-radius: var(--radius); overflow: hidden; }

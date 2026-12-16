@@ -346,6 +346,12 @@
     });
   }
 
+  // ---------- the lesson's title strip on phones: shown once the heading has scrolled away ----------
+  const h1 = document.querySelector(".note-head h1");
+  if (reader && h1 && document.querySelector(".lesson-bar") && "IntersectionObserver" in window)
+    new IntersectionObserver(([e]) => reader.classList.toggle("past-title", !e.isIntersecting && e.boundingClientRect.top < 0))
+      .observe(h1);
+
   // ---------- TOC highlight ----------
   const links = [...document.querySelectorAll(".toc a")];
   if (links.length && "IntersectionObserver" in window) {
