@@ -159,6 +159,10 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
     position: sticky; top: calc(16px + var(--head-off, 0px)); width: 28px; padding: 8px 0; border: 1px solid var(--line); border-radius: var(--radius);
     background: none; color: var(--ink-3); font: inherit; font-size: .8rem; line-height: 1; cursor: pointer; }
   .side-open-t { writing-mode: vertical-rl; letter-spacing: .2em; }
+  /* the lesson's title down the folded rail, under 目次; a long one is cut with … */
+  .side-open-title { writing-mode: vertical-rl; letter-spacing: .1em; max-height: min(22em, calc(100vh - 140px - var(--head-off, 0px)));
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .side-open-title .tcy { text-combine-upright: all; }
   .side-close:hover, .reader .side-open:hover { color: var(--ink); background: var(--accent-soft); }
 }
 @media (min-width: 960px) and (min-height: 501px) and (pointer: coarse) {
@@ -170,6 +174,13 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
 .toc a { display: block; padding: 4px 8px; color: var(--ink-3); border-left: 2px solid transparent; line-height: 1.45; }
 .toc a:hover { color: var(--ink); text-decoration: none; }
 .toc a.on { color: var(--accent); border-left-color: var(--accent); }
+/* the lesson's title at the top of the left column (wide screens only, like the column itself) */
+.side-title { display: none; }
+@media (min-width: 960px) and (min-height: 501px) {
+  .side-title { display: block; margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: .9rem; font-weight: 600; line-height: 1.45; color: var(--ink); }
+  .side-title a { display: block; color: var(--ink-3); font-size: .78rem; font-weight: 500; margin-bottom: 2px; }
+  .side-title a:hover { color: var(--ink); }
+}
 .toc-h { font-size: .75rem; letter-spacing: .08em; color: var(--ink-3); margin: 0 0 8px; font-weight: 600; }
 
 .note-head h1 { font-size: 1.7rem; margin: 4px 0 10px; }

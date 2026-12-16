@@ -72,9 +72,13 @@ const jsonld = graph(
     <script is:inline>try { if (localStorage.getItem("side-off") === "1") document.currentScript.parentElement.classList.add("side-off"); } catch (e) {}</script>
     <button type="button" class="side-open" aria-controls="side" aria-expanded="false" aria-label="展開目次側欄" title="展開目次（\）">
       <span aria-hidden="true">»</span><span class="side-open-t" aria-hidden="true">目次</span>
+      {/* the lesson's title, read down the rail, so a reader deep in the note still sees which talk this is */}
+      <span class="side-open-title" aria-hidden="true">{title.split(/(\d+)/).map((p, k) => k % 2 ? <span class="tcy">{p}</span> : p)}</span>
     </button>
     <div class="side" id="side">
       <button type="button" class="side-close" aria-controls="side" aria-expanded="true" aria-label="收起目次側欄" title="收起目次（\）">«</button>
+      {/* the lesson's title stays in view while the note scrolls */}
+      <p class="side-title">{s.lessons.length === 1 ? title : <><a href={seriesUrl(c, s)}>{s.name}</a><span>第{Number(l.no)}講{title.slice(`${s.name} 第${Number(l.no)}講`.length)}</span></>}</p>
       <nav class="toc" aria-label="目次">
         <p class="toc-h">目次</p>
         <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
