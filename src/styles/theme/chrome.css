@@ -150,3 +150,13 @@ a.card:hover { border-color: var(--accent); text-decoration: none; }
 .seg-switch [aria-current="true"], .seg-switch [aria-pressed="true"] { color: var(--accent); font-weight: 600; box-shadow: inset 0 -3px 0 var(--accent); }
 .seg-switch [aria-current="true"]:hover, .seg-switch [aria-pressed="true"]:hover { color: var(--accent); }
 @media (pointer: coarse) { .seg-switch a, .seg-switch button { min-height: 44px; } }
+
+/* ---------- consent (consent.js): the analytics choice, bottom right; both answers carry equal weight ---------- */
+.consent { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45; max-width: 420px;
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink-2);
+  font-size: .88rem; line-height: 1.6; box-shadow: 0 6px 18px var(--shadow); }
+.consent p { margin: 0; }
+.consent-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px !important; }
+.consent-more { margin-left: auto; color: var(--ink-3); text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 640px) { .consent { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: none; } }
+@media print { .consent { display: none; } }
