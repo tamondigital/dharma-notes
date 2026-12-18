@@ -5,7 +5,7 @@
 // withdrawing deletes the _ga cookies and reloads. With GA_ID empty, or off tiedy.com, the script does nothing.
 // ES5 on purpose: dharma-notes keeps an old-browser mode, and this file must parse there.
 (function () {
-  var GA_ID = "";
+  var GA_ID = "G-X5FSBH31SH";
   var HOSTS = ["tiedy.com", "www.tiedy.com"];
   var KEY = "tiedy-consent";
   if (!GA_ID || HOSTS.indexOf(location.hostname) < 0) return;
