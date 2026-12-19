@@ -18,6 +18,7 @@ export interface Lesson {
   duration?: string | null;
   published?: string | null; // the note's generation date, YYYY-MM-DD
   modified?: string | null;  // its latest verification date
+  teacher?: string;          // only when this talk's speaker is not the series' teacher
 }
 
 export interface Series {
@@ -50,7 +51,19 @@ export interface SutraEntry {
   by: string | null;
   talks: { key: string; home: boolean; quotes: { text: string; line: number | null }[] }[];
 }
-export interface EntityEntry { gloss: string | null; talks: { key: string; n: number; snip: string }[] }
+export interface SpokenLine { n: number; text: string }
+export interface Explain { key: string; head: string; text: string; link: string; a: number | null; lines: SpokenLine[] }
+export interface EntityEntry {
+  gloss: string | null; talks: { key: string; n: number; snip: string }[];
+  // copied whole from the notes (mani's site_terms): the teacher's explanations, best first, and what else they say
+  explain?: Explain[];
+  also?: { key: string; head: string; text: string }[];
+  analogies?: { key: string; figure: string; concept: string; map: string; cite: string }[];
+  canon?: { key: string; text: string; cbeta: string }[];
+  practice?: { key: string; text: string }[];
+  same?: string[]; related?: string[];
+  en?: { en: string; sense: string; source: string }[];
+}
 
 export const site = json<Site>("content/site.json");
 
@@ -108,9 +121,9 @@ export const multiChannel = site.channels.length > 1;
 export const channelLabel = (c: Channel) => teacherShort(c.teacher) ?? c.name;
 export const teacherShort = (t: string | null) => t?.split(/[（(；;，,]/)[0].trim() ?? null;
 // the 法師 who gave a series' talks; null when it is someone else, e.g. students sharing
-export const lecturer = (s: Series) => { const t = teacherShort(s.teacher); return t?.endsWith("法師") ? t : null; };
+export const lecturer = (s: Series, l?: Lesson) => { const t = teacherShort(l?.teacher ?? s.teacher); return t?.endsWith("法師") ? t : null; };
 // the site named after that 法師 (「體佛法師講經筆記」), as the suffix of lesson titles
-export const notesName = (s: Series) => `${lecturer(s) ?? ""}${site.title}`;
+export const notesName = (s: Series, l?: Lesson) => `${lecturer(s, l) ?? ""}${site.title}`;
 
 // notes metadata can carry markdown bold; shown as plain text
 export const plain = (text: string) => (text || "").replace(/\*\*/g, "");

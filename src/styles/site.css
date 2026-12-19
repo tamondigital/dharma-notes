@@ -661,3 +661,24 @@ a.ent:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .nf-search .btn { flex: none; min-height: 44px; padding: 0 18px; font-size: .95rem; }
 .nf-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0 0; padding: 0; }
 .nf-links a { display: inline-flex; align-items: center; min-height: 32px; }
+
+/* term pages: the teacher's explanations, analogies, canon and practice, each row from one note */
+.term-same { margin: 4px 0 0; color: var(--ink-2); font-size: .92rem; }
+.term-lead { margin-top: 20px; }
+.term-def { margin: 10px 0; padding: 14px 18px; background: var(--surface); border-left: 3px solid var(--accent);
+  font-family: var(--serif); font-size: 1.06rem; line-height: 1.9; }
+.term-def p { margin: 0; }
+.term-def cite { display: block; margin-top: 8px; font-style: normal; font-size: .84rem; color: var(--ink-3); }
+.term-link { margin: 6px 0; color: var(--ink-2); font-size: .9rem; }
+.term-rows { list-style: none; margin: 0; padding: 0; }
+.term-rows li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.term-rows li p { margin: 4px 0; font-family: var(--serif); line-height: 1.85; }
+.term-src { font-size: .84rem; color: var(--ink-3); font-family: inherit !important; }
+.term-canon { color: var(--ink); }
+.term-words { margin: 6px 0 2px; font-size: .9rem; }
+.term-words summary { cursor: pointer; color: var(--ink-3); }
+.term-words p { margin: 4px 0; font-family: var(--serif); color: var(--ink-2); }
+.term-words .ln { display: inline-block; min-width: 3.2em; color: var(--ink-3); font-size: .78rem; font-family: var(--sans, inherit); }
+.term-table td { vertical-align: top; font-family: var(--serif); }
+.term-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+a.cite-l { font-size: .78rem; color: var(--ink-3); white-space: nowrap; }

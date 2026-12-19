@@ -30,13 +30,13 @@ const refScope = (k: string) => clip(lessonByKey(k)?.l.scope ?? "", 34);
 const names = extra.names.filter((n) => hasEntity(n.type, n.name));
 const sutraTitle = (id: string) => sutraData.sutras[id]?.title ?? id;
 // lead with who and which talk, so a search result reads on its own: 「體佛法師講《妄盡還源觀》第17講：…」
-const speaker = lecturer(s);
+const speaker = lecturer(s, l);
 const lead = s.lessons.length === 1 ? `${speaker ? speaker + "講" : ""}《${l.title}》` : `${speaker ? speaker + "講" : ""}《${s.name}》第${Number(l.no)}講`;
 const description = metaDesc(l.scope ? `${lead}：${plain(l.scope)}` : `${lead}學習筆記`, 110);
 const crumbs: Crumb[] = [["首頁", url("/")], ...(multiChannel ? [[channelLabel(c), url(`${c.slug}/`)] as Crumb] : []),
   [s.name, seriesUrl(c, s)], [`第${Number(l.no)}講`, lessonUrl(key)]];
 const page = abs(lessonUrl(key));
-const teacher = teacherNode(c, s);
+const teacher = teacherNode(c, s, l);
 const sutra = s.home_sutra_id && sutraData.sutras[s.home_sutra_id] ? s.home_sutra_id : null;
 const ogImage = seriesImage(c, s);
 const jsonld = graph(
@@ -64,7 +64,7 @@ const jsonld = graph(
   { ...breadcrumbs(crumbs), "@id": `${page}#breadcrumb` },
 );
 ---
-<Base title={title} siteName={notesName(s)} description={description} type="article" jsonld={jsonld} image={ogImage} wide>
+<Base title={title} siteName={notesName(s, l)} description={description} type="article" jsonld={jsonld} image={ogImage} wide>
   <div class="reader">
     {/* left column: 目次 and the related links; on a wide screen one sticky column, otherwise its two parts
         sit in the reader grid on their own (.side is display: contents) */}

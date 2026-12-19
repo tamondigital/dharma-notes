@@ -80,3 +80,11 @@ export function renderLine(text: string): string {
   const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return esc.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
 }
+
+// one note cell or item shown away from its note (a term page): inline markdown, citations as visible
+// 〔逐字稿 行N〕 links into that lesson's transcript — never the note page's relative "transcript/" dots
+export function renderCell(md: string, lessonPath: string): string {
+  const html = decorate(marked.parseInline(md, { async: false, gfm: true }) as string);
+  return html.replace(/<a class="c" href="transcript\/#L(\d+)"[^>]*aria-label="([^"]*)"[^>]*><\/a>/g,
+    (_m, line, label) => `<a class="cite-l" href="${lessonPath}transcript/#L${line}">〔${label}〕</a>`);
+}

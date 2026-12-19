@@ -1,6 +1,6 @@
 // Metadata for search engines and link previews: meta descriptions, JSON-LD.
 import { existsSync } from "node:fs";
-import { site, channelLabel, lecturer, url, type Series, type Channel } from "./data";
+import { site, channelLabel, lecturer, url, type Series, type Channel, type Lesson } from "./data";
 
 // a bracket that held only 〔行N〕 citations, once they are dropped: 「（ – 、 – ）」
 export const EMPTY_BRACKETS = /[（(][\s–—\-~～、，,;；至]*[）)]/g;
@@ -49,8 +49,8 @@ export function isoDuration(d?: string | null): string | undefined {
 }
 
 // the 法師 who gave the talk, when it was one (see lecturer())
-export const teacherNode = (c: Channel, s: Series) => {
-  const name = lecturer(s);
+export const teacherNode = (c: Channel, s: Series, l?: Lesson) => {
+  const name = lecturer(s, l);
   return name ? { "@type": "Person", name, affiliation: { "@type": "Organization", name: c.name } } : undefined;
 };
 

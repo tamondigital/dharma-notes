@@ -41,12 +41,12 @@ const jsonld = graph(
     url: abs(transcriptUrl(key)),
     inLanguage: "zh-Hant",
     isPartOf: { "@id": sectionRef()["@id"] },
-    ...(l.video_id && { about: video(l.video_id, title, { date: l.date, duration: l.duration, creator: teacherNode(c, s) }) }),
+    ...(l.video_id && { about: video(l.video_id, title, { date: l.date, duration: l.duration, creator: teacherNode(c, s, l) }) }),
   },
   breadcrumbs(crumbs),
 );
 ---
-<Base title={`${title}・逐字稿`} siteName={notesName(s)} description={description} jsonld={jsonld} image={seriesImage(c, s)}>
+<Base title={`${title}・逐字稿`} siteName={notesName(s, l)} description={description} jsonld={jsonld} image={seriesImage(c, s)}>
   <div class="ts-page">
     <div class="crumbs">
       <a href={url("/")}>首頁</a> ›{multiChannel && <> <a href={url(`${c.slug}/`)}>{channelLabel(c)}</a> ›</>}

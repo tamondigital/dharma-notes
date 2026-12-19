@@ -6,5 +6,6 @@
 export const sutraIndexable = (s) =>
   s.talks.length >= 6 || s.talks.reduce((a, t) => a + t.quotes.length, 0) >= 2;
 
-// an entity page: discussed in 10+ lessons, or in 3+ with a dictionary gloss (without one the page is only a list)
-export const entityIndexable = (e) => e.talks.length >= 10 || (!!e.gloss && e.talks.length >= 3);
+// an entity page: one the teacher explains in a note, or in 3+ lessons with a dictionary gloss; a page that is
+// only a list of mentions stays out of the index however many lessons it lists
+export const entityIndexable = (e) => !!e.explain?.length || (!!e.gloss && e.talks.length >= 3);
