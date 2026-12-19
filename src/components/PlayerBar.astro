@@ -3,12 +3,13 @@
 // icon toggles on the right.
 // note/transcript: hrefs of the two views (the current one is `current`); panel: the note page's
 // follow-along transcript can be shown or hidden; follow: the auto-scroll toggle's name, or omitted for none;
-// hint: help text revealed by the ? button.
+// hint: help text revealed by the ? button, under the lesson's title (title), so a phone can see which lesson
+// is playing once the heading has scrolled away; tsHint: the note page's help while it shows its 逐字稿 in place.
 interface Props {
   note?: string; transcript?: string; current: "note" | "transcript";
-  toNote?: boolean; panel?: boolean; follow?: string; hint?: string;
+  toNote?: boolean; panel?: boolean; follow?: string; title?: string; hint?: string; tsHint?: string;
 }
-const { note, transcript, current, toNote = false, panel = false, follow, hint } = Astro.props;
+const { note, transcript, current, toNote = false, panel = false, follow, title, hint, tsHint } = Astro.props;
 const svg = 'width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
 const views = note && transcript ? [["note", "筆記", note], ["transcript", "逐字稿", transcript]] : [];
 ---
@@ -52,4 +53,10 @@ const views = note && transcript ? [["note", "筆記", note], ["transcript", "�
   </span>
 </div>
 <p class="pb-status" data-status role="status" aria-live="polite"></p>
-{hint && <p class="player-hint" id="player-hint" hidden>{hint}</p>}
+{hint && (
+  <p class="player-hint" id="player-hint" hidden>
+    {title && <b class="hint-title">{title}</b>}
+    <span class="hint-note">{hint}</span>
+    {tsHint && <span class="hint-ts">{tsHint}</span>}
+  </p>
+)}

@@ -181,16 +181,16 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
   .side-title a { display: block; color: var(--ink-3); font-size: .78rem; font-weight: 500; margin-bottom: 2px; }
   .side-title a:hover { color: var(--ink); }
 }
-/* phones and short screens, where there is no left column: the lesson's title in a strip out of the flow
-   (so the text never jumps), hanging under the docked player or, with no video, under the site header.
-   Shown once the note's heading has scrolled away (reader.js .past-title). */
+/* phones and short screens, where there is no left column, and no video: the lesson's title in a strip out of
+   the flow (so the text never jumps) under the site header, shown once the note's heading has scrolled away
+   (reader.js .past-title). With a video the title heads the player's ? panel instead, so the docked player
+   takes no extra height. */
 .lesson-bar { display: none; }
 @media (max-width: 959px), (max-height: 500px) {
   .lesson-bar { display: block; position: fixed; z-index: 3; left: 0; right: 0; top: var(--head-off, 0px); transition: top .2s ease-out, opacity .15s;
     height: var(--bar-h); margin: 0; padding: 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: min(.8rem, 14px); line-height: var(--bar-h); font-weight: 600; color: var(--ink-2);
     background: var(--bg); border-bottom: 1px solid var(--line); pointer-events: none; opacity: 0; visibility: hidden; }
-  .player > .lesson-bar { position: absolute; top: 100%; padding: 0; }
   .reader.past-title .lesson-bar { opacity: 1; visibility: visible; }
   .reader { --bar-h: 28px; }
   .reader-main:not(:has(> .player)) .prose h2 { scroll-margin-top: calc(var(--bar-h) + 16px); }
@@ -218,7 +218,7 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
 
 .player { position: sticky; top: var(--head-off, 0px); transition: top .2s ease-out; z-index: 5; background: var(--bg); padding: 8px 0; margin: 0 0 8px; }
 /* closed: only the bar stays, its ▶ brings the video back */
-.player:not(.open) > :not(.player-bar, .lesson-bar), .player:not(.open) :is(.pb-note, .pb-i:not([data-close-player])) { display: none; }
+.player:not(.open) > :not(.player-bar), .player:not(.open) :is(.pb-note, .pb-i:not([data-close-player])) { display: none; }
 .player.open .ic-show, .player:not(.open) .ic-close { display: none; }
 .player:not(.open) [data-close-player] { padding: 0 12px 0 8px; color: var(--accent); }
 .player-frame { position: relative; aspect-ratio: 16 / 9; max-height: 42vh; margin: 0 auto; background: #000; border-radius: var(--radius); overflow: hidden; }
@@ -273,6 +273,10 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
 .player.mini .ic-grow { display: block; }
 .panel-grip { display: none; }
 .player-hint { margin: 4px 0 0; font-size: .8rem; color: var(--ink-2); line-height: 1.6; }
+/* the ? panel: the lesson's title, then the help for the view showing (note, or the 逐字稿 shown in place) */
+.hint-title { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
+.hint-ts, .reader.ts-mode .player-hint:has(.hint-ts) .hint-note { display: none; }
+.reader.ts-mode .hint-ts { display: inline; }
 @media (pointer: coarse) { .player-bar button, .pb-views > * { min-width: 44px; min-height: 44px; } .pb-views > * { justify-content: center; } }
 .player.mini .player-frame { max-height: 22vh; aspect-ratio: 16 / 9; width: min(100%, 39vh); margin: 0 0 0 auto; }
 /* follow-along transcript under the video; beside it when the player is small */
@@ -302,7 +306,7 @@ body:has(.resume:not([hidden])) .site-foot { padding-bottom: 72px; }
 .reader.ts-mode { display: block; max-width: 1048px; margin: 0 auto; }
 .reader.ts-mode .side { display: none; }
 .reader.ts-mode :is(.toc, .aside, .prose, .proof, .pager, .scope),
-.reader.ts-mode .player :is(.follow-wrap, .pb-note, [data-toggle-panel], [data-hint], .player-hint) { display: none !important; }
+.reader.ts-mode .player :is(.follow-wrap, .pb-note, [data-toggle-panel]) { display: none !important; }
 .reader.ts-mode .player.no-ts [data-toggle-follow] { display: inline-flex; }
 .reader.ts-mode .player:not(.mini) .player-body .player-frame { max-height: 42vh; }
 .ts p.now { background: var(--accent-soft); }

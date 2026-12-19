@@ -10,9 +10,7 @@ window.notesWide = matchMedia("(min-width: 1180px) and (orientation: landscape) 
 // on the note page, always docks it on top)
 window.notesBeside = (box) => notesWide.matches && !box.closest(".ts-page, .ts-mode");
 // how much of the text the docked player covers at the top of the screen
-// (with the lesson's title strip hanging under it on phones)
-window.notesBar = (box) => box.querySelector(":scope > .lesson-bar")?.offsetHeight ?? 0;
-window.notesCover = (box) => (notesBeside(box) ? 0 : box.offsetHeight + notesBar(box));
+window.notesCover = (box) => (notesBeside(box) ? 0 : box.offsetHeight);
 window.notesScroll = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 // the reader moved the page or panel by hand: wheel, touch, scroll keys (f gets the event)
 window.notesOnManualScroll = (el, f) => {
@@ -343,7 +341,7 @@ window.notesTranscript = (player, box, ts, enabled, scroller = window) => {
   if (!rows.length) return null;
   return notesFollow(player, rows, {
     scroller, cls: "now", enabled,
-    top: () => (notesBeside(box) ? 0 : Math.max(0, box.getBoundingClientRect().bottom) + notesBar(box)),
+    top: () => (notesBeside(box) ? 0 : Math.max(0, box.getBoundingClientRect().bottom)),
   });
 };
 // 〔行N〕 counts physical lines, so N may be a blank one: the nearest paragraph at or before it

@@ -87,6 +87,13 @@ export function lessonByKey(key: string): Located | null {
 export const allLessons = () => { lessonByKey(""); return [..._byKey!.values()]; };
 
 // source titles are inconsistent ("達磨血脈論01", "第三講 —"); show one shape
+/** how to use a transcript: under its heading, and in the player's ? panel while it is showing */
+export function transcriptHelp(raw?: boolean): string {
+  return raw
+    ? "這是字幕辨識的原始稿，尚未整理，錯字較多，也還沒有時間對照。"
+    : "點左側時間點，影片從該處播放；播放時，目前講到的段落會標示出來並自動捲動。把滑鼠移到段落上會顯示行號（筆記中的出處行號）。";
+}
+
 export function lessonTitle(s: Series, l: Lesson): string {
   if (s.lessons.length === 1) return l.title;
   const tail = l.title.match(/[（(](上|下|圓滿)[)）]/)?.[0] ?? "";

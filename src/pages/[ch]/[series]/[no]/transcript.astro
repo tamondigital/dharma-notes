@@ -2,7 +2,7 @@
 import Base from "../../../../layouts/Base.astro";
 import PlayerBar from "../../../../components/PlayerBar.astro";
 import {
-  allLessons, url, lessonUrl, transcriptUrl, seriesUrl, lessonTitle, transcript, fmtTime, channelLabel, multiChannel, notesName, type Located,
+  allLessons, url, lessonUrl, transcriptUrl, seriesUrl, lessonTitle, transcript, transcriptHelp, fmtTime, channelLabel, multiChannel, notesName, type Located,
 } from "../../../../lib/data";
 import { renderLine } from "../../../../lib/render";
 import { graph, breadcrumbs, metaDesc, abs, video, sectionRef, teacherNode, type Crumb, seriesImage } from "../../../../lib/seo";
@@ -61,14 +61,14 @@ const jsonld = graph(
       {l.has_note && <a href={lessonUrl(key)}>← 回到筆記</a>}
     </div>
     {l.raw
-      ? <p class="raw-note" style="margin:16px 0" data-ts-intro>這是字幕辨識的原始稿，尚未整理，錯字較多，也還沒有時間對照。</p>
-      : <p class="muted" style="font-size:.85rem;margin:12px 0 20px" data-ts-intro>點左側時間點，影片從該處播放；播放時，目前講到的段落會標示出來並自動捲動。把滑鼠移到段落上會顯示行號（筆記中的出處行號）。</p>}
+      ? <p class="raw-note" style="margin:16px 0" data-ts-intro>{transcriptHelp(true)}</p>
+      : <p class="muted" style="font-size:.85rem;margin:12px 0 20px" data-ts-intro>{transcriptHelp()}</p>}
     {l.video_id && (
       <div class="player open" id="player" data-video={l.video_id}
         data-next={next ? transcriptUrl(`${c.slug}/${s.slug}/${next.no}`) : undefined} data-next-title={next ? lessonTitle(s, next) : undefined}>
         <div class="player-frame"><div data-yt></div><a class="player-poster" href={`https://www.youtube.com/watch?v=${l.video_id}`} aria-label="播放影片"><img src={`https://i.ytimg.com/vi/${l.video_id}/hqdefault.jpg`} alt="" width="480" height="360" fetchpriority="high" /><span class="play-icon" aria-hidden="true"></span></a></div>
         <PlayerBar current="transcript" note={l.has_note ? lessonUrl(key) : undefined} transcript="./"
-          follow={l.raw ? undefined : "逐字稿自動跟隨影片"} />
+          follow={l.raw ? undefined : "逐字稿自動跟隨影片"} title={title} hint={transcriptHelp(l.raw)} />
       </div>
     )}
     <div class="ts" data-pagefind-body>
