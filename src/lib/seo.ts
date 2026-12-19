@@ -2,15 +2,19 @@
 import { existsSync } from "node:fs";
 import { site, channelLabel, lecturer, url, type Series, type Channel } from "./data";
 
+// a bracket that held only 〔行N〕 citations, once they are dropped: 「（ – 、 – ）」
+export const EMPTY_BRACKETS = /[（(][\s–—\-~～、，,;；至]*[）)]/g;
+
 // Search results show roughly 80–100 CJK characters; cut at a sentence end when one falls in range.
 export function metaDesc(text: string, n = 100): string {
   // 〔行N〕 transcript citations are markers on the page, noise in a search result; drop any bracket left empty
-  const t = (text || "").replace(/\*\*/g, "").replace(/〔行[^〕]*〕/g, "").replace(/[（(][\s–—\-~～、，,]*[）)]/g, "")
+  const t = (text || "").replace(/\*\*/g, "").replace(/〔行[^〕]*〕/g, "").replace(EMPTY_BRACKETS, "")
     .replace(/\s+/g, " ").trim();
   if (t.length <= n) return t;
   const head = t.slice(0, n);
   const stop = Math.max(head.lastIndexOf("。"), head.lastIndexOf("；"), head.lastIndexOf("！"), head.lastIndexOf("？"));
-  return stop >= n * 0.5 ? head.slice(0, stop + 1) : head + "…";
+  // a cut at 「；」 ends the description mid-sentence: close it as a sentence
+  return stop >= n * 0.5 ? head.slice(0, stop) + "。" : head + "…";
 }
 
 // absolute URL for a site path that already includes the base (as url() returns)
@@ -32,8 +36,8 @@ export const sectionRef = () => ({
   url: abs(import.meta.env.BASE_URL), isPartOf: ROOT_WEBSITE,
 });
 
-// the site as the author and publisher of the notes
-export const siteOrg = () => ({ "@type": "Organization", "@id": abs(import.meta.env.BASE_URL) + "#org", name: site.title, url: abs(import.meta.env.BASE_URL) });
+// tiedy.com's one Organization node (defined on the root page), the author and publisher of the notes
+export const siteOrg = () => ({ "@type": "Organization", "@id": "https://tiedy.com/#org", name: "tiedy", url: "https://tiedy.com/" });
 
 // "1:58:33" or "58:33" as ISO 8601 ("PT1H58M33S")
 export function isoDuration(d?: string | null): string | undefined {

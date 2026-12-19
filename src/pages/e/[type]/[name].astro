@@ -5,7 +5,7 @@ import {
   type EntityEntry,
 } from "../../../lib/data";
 import { entityIndexable } from "../../../lib/indexable.mjs";
-import { graph, breadcrumbs, metaDesc, abs } from "../../../lib/seo";
+import { graph, breadcrumbs, metaDesc, abs, EMPTY_BRACKETS } from "../../../lib/seo";
 
 export function getStaticPaths() {
   return ENTITY_TYPES.flatMap((type) =>
@@ -15,7 +15,7 @@ const { type, name, e } = Astro.props as { type: string; name: string; e: Entity
 
 // group the talks by series, series ordered by how much they discuss the name
 const groups = new Map<string, { label: string; href: string; total: number; talks: typeof rows }>();
-const rows = e.talks.map((t) => ({ ...t, x: lessonByKey(t.key)! })).filter((t) => t.x);
+const rows = e.talks.map((t) => ({ ...t, snip: t.snip?.replace(EMPTY_BRACKETS, ""), x: lessonByKey(t.key)! })).filter((t) => t.x);
 for (const t of rows) {
   const gk = `${t.x.c.slug}/${t.x.s.slug}`;
   const g = groups.get(gk) ?? { label: (multiChannel ? channelLabel(t.x.c) + "・" : "") + t.x.s.name, href: seriesUrl(t.x.c, t.x.s), total: 0, talks: [] };
@@ -27,8 +27,8 @@ const gloss = e.gloss && e.gloss.length > 420 ? e.gloss.slice(0, 420) + "…" : 
 // without a dictionary gloss, say where it is discussed instead of a bare count
 const where = ordered.slice(0, 3).map((g) => `《${g.label}》`).join("") + (ordered.length > 3 ? "等" : "");
 const mentions = e.talks.reduce((a, t) => a + t.n, 0);
-// no gloss: say what the page holds
-const tail = e.gloss ?? "各講談到之處依系列列出，點選直達筆記段落。";
+// no gloss: the first passage that discusses it, so each page's description is its own
+const tail = e.gloss ?? (rows.find((t) => t.snip)?.snip.replace(/^…|…$/g, "") ?? "");
 const description = metaDesc(`${name}（${type}）：${rows.length} 講談到，共 ${mentions} 處，見${where}。${tail}`);
 // a bare name is too short a title to tell searchers what the page is
 const pageTitle = e.gloss ? `${name}（${type}）${type === "名相" ? "釋義" : "簡介"}與 ${rows.length} 講出處` : `${name}（${type}）在 ${rows.length} 講中的出處`;

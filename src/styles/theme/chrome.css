@@ -156,7 +156,17 @@ a.card:hover { border-color: var(--accent); text-decoration: none; }
   padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink-2);
   font-size: .88rem; line-height: 1.6; box-shadow: 0 6px 18px var(--shadow); }
 .consent p { margin: 0; }
+.consent-short { display: none; }
 .consent-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px !important; }
 .consent-more { margin-left: auto; color: var(--ink-3); text-decoration: underline; text-underline-offset: .2em; }
-@media (max-width: 640px) { .consent { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: none; } }
+/* phones: a compact bar across the very bottom (short wording, answers in one row), so the first screen stays readable */
+@media (max-width: 640px) {
+  .consent { left: 0; right: 0; bottom: 0; max-width: none; border-radius: 0; border-width: 1px 0 0; box-shadow: 0 -4px 12px var(--shadow);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); font-size: .78rem; line-height: 1.45; }
+  .consent-long { display: none; }
+  .consent-short { display: inline; }
+  .consent-act { flex-wrap: nowrap; gap: 8px; margin-top: 6px !important; }
+  .consent-act .btn { min-height: 40px; flex: 1; justify-content: center; }
+  .consent-more { margin-left: 4px; white-space: nowrap; padding: 10px 0; }
+}
 @media print { .consent { display: none; } }

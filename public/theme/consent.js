@@ -13,9 +13,11 @@
   var en = (document.documentElement.lang || "").toLowerCase().indexOf("en") === 0;
   var T = en ? {
     text: "May this site use Google Analytics to see how long pages are read, so they can be improved? It stays off unless you agree: no Google script, no cookies.",
+    short: "May this site use Google Analytics to see how pages are read? Off unless you agree: no Google script, no cookies.",
     more: "Privacy", href: "/dharma-translations/#privacy", yes: "Accept", no: "Decline", label: "Cookie consent"
   } : {
     text: "本站想用 Google Analytics 了解各頁的閱讀時間，以便改進內容。你同意才會啟用；不同意則不載入 Google 的程式，也不設任何 Cookie。",
+    short: "本站可否用 Google Analytics 了解各頁的閱讀時間？你同意才啟用；否則不載入 Google 的程式，也不設 Cookie。",
     more: "隱私說明", href: "/dharma-notes/about/#privacy", yes: "同意", no: "不同意", label: "Cookie 同意"
   };
 
@@ -63,11 +65,12 @@
     box.className = "consent";
     box.setAttribute("role", "region");
     box.setAttribute("aria-label", T.label);
-    box.innerHTML = '<p class="consent-t"></p><p class="consent-act">'
+    box.innerHTML = '<p class="consent-t"><span class="consent-long"></span><span class="consent-short"></span></p><p class="consent-act">'
       + '<button type="button" class="btn" data-v="granted"></button>'
       + '<button type="button" class="btn" data-v="denied"></button>'
       + '<a class="consent-more"></a></p>';
-    box.querySelector(".consent-t").textContent = T.text;
+    box.querySelector(".consent-long").textContent = T.text;
+    box.querySelector(".consent-short").textContent = T.short;
     var b = box.getElementsByTagName("button");
     b[0].textContent = T.yes; b[1].textContent = T.no;
     b[0].onclick = function () { decide("granted"); };

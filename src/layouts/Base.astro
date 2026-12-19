@@ -79,6 +79,7 @@ const ld = jsonld && JSON.stringify(jsonld).replace(/</g, "\\u003c");
           <a href={url("/")}>系列</a>
           <a href={url("e/")}>名相</a>
           <a href={url("sutra/")}>經論</a>
+          <a href="https://tiedy.com/dharma-translations/">英譯</a>
           <a class="nav-search" href={url("search/")}>搜尋</a>
           <a href={url("board/")}>白板</a>
           <a href={url("guide/")}>說明</a>
@@ -90,7 +91,7 @@ const ld = jsonld && JSON.stringify(jsonld).replace(/</g, "\\u003c");
       <slot />
     </main>
     <footer class="site-foot">
-      <p>內容整理自法師公開講經影片。筆記為學習輔助：法義以法師原講為準，經文字句以 CBETA 為準。本站內容免費流通，請勿用於商業用途。<a href={url("about/")}>關於本站</a>・<a href={url("guide/")}>閱讀說明</a>・<a href={url("about/#privacy")}>隱私</a><span data-consent-open hidden>・<a href="#">Cookie 設定</a></span></p>
+      <p>內容整理自法師公開講經影片；學習筆記為 AI 協助整理（<a href={url("about/#ai")}>製作方式</a>）。筆記為學習輔助：法義以法師原講為準，經文字句以 CBETA 為準。本站內容免費流通，請勿用於商業用途。<a href={url("about/")}>關於本站</a>・<a href={url("guide/")}>閱讀說明</a>・<a href={url("about/#privacy")}>隱私</a><span data-consent-open hidden>・<a href="#">Cookie 設定</a></span></p>
     </footer>
     <script is:inline>
       // Old-browser mode. Written in ES5 on purpose: it must still run where the site's other scripts
