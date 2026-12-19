@@ -8,13 +8,14 @@ export const EMPTY_BRACKETS = /[（(][\s–—\-~～、，,;；至]*[）)]/g;
 // Search results show roughly 80–100 CJK characters; cut at a sentence end when one falls in range.
 export function metaDesc(text: string, n = 100): string {
   // 〔行N〕 transcript citations are markers on the page, noise in a search result; drop any bracket left empty
-  const t = (text || "").replace(/\*\*/g, "").replace(/〔行[^〕]*〕/g, "").replace(EMPTY_BRACKETS, "")
+  const t = (text || "").replace(/\*\*/g, "").replace(/〔行[^〕]*〕|[✓⚠]\s*CBETA\s+[A-Z]{1,2}\d+\w*/g, "").replace(EMPTY_BRACKETS, "")
     .replace(/\s+/g, " ").trim();
   if (t.length <= n) return t;
   const head = t.slice(0, n);
   const stop = Math.max(head.lastIndexOf("。"), head.lastIndexOf("；"), head.lastIndexOf("！"), head.lastIndexOf("？"));
+  if (stop < n * 0.5) return head + "…";
   // a cut at 「；」 ends the description mid-sentence: close it as a sentence
-  return stop >= n * 0.5 ? head.slice(0, stop) + "。" : head + "…";
+  return head[stop] === "；" ? head.slice(0, stop) + "。" : head.slice(0, stop + 1);
 }
 
 // absolute URL for a site path that already includes the base (as url() returns)
